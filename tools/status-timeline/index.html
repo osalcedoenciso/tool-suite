@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Status Timeline Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-left">
+      <h1>Agent Status Timeline</h1>
+      <p id="headerSub">// no data loaded yet</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" id="themeToggleBtn">&#9788; Light mode</button>
+      <button class="btn btn-secondary" id="btnManage">Manage data</button>
+      <button class="btn btn-primary" id="btnUpload">+ Upload CSV</button>
+      <input type="file" id="fileInput" accept=".csv" multiple>
+    </div>
+  </header>
+
+  <div class="settings-row">
+    <div class="settings-group">
+      <label class="field-label" for="tzSelect">Viewing in</label>
+      <select id="tzSelect"></select>
+    </div>
+    <div class="mono" style="font-size:12px;">Source data is assumed to be recorded in CST \u2014 other timezones are converted from it</div>
+  </div>
+
+  <div class="dropzone" id="dropzone">
+    <div class="dz-icon">&#8593;</div>
+    <h3>Drop status export CSVs here, or click to browse</h3>
+    <p>Accepts the Zendesk "Recent Agent Unified Statuses" export format · multiple files at once</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Team overview</button>
+    <button class="tab" data-tab="individual">Individual</button>
+    <button class="tab" data-tab="compare">Compare</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-overview"></div>
+  <div class="tab-panel" id="panel-individual"></div>
+  <div class="tab-panel" id="panel-compare"></div>
+
+</div>
+
+<div id="segTooltip"></div>
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Assignment modal: map raw CSV agent names to roster -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal">
+    <h3>Confirm agent for each file</h3>
+    <p class="hint">// we couldn't confidently match these names to your roster</p>
+    <div id="assignRows"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-small" id="assignCancel">Cancel</button>
+      <button class="btn btn-primary btn-small" id="assignConfirm">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage data modal -->
+<div class="modal-overlay" id="manageModal">
+  <div class="modal" style="max-width:640px;">
+    <h3>Manage stored data</h3>
+    <p class="hint">// everything is stored locally in this browser (localStorage)</p>
+    <div id="manageList"></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary btn-small" id="btnExportJson">Export backup (.json)</button>
+        <button class="btn btn-secondary btn-small" id="btnImportJson">Import backup</button>
+        <input type="file" id="jsonImportInput" accept=".json">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-danger btn-small" id="btnClearAll">Clear all data</button>
+        <button class="btn btn-primary btn-small" id="manageClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

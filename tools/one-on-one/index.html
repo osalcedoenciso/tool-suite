@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1:1 Meeting Template — Omar Salcedo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--ink:#1a1a2e;--ink2:#2d2d4a;--paper:#f5f2ec;--paper2:#ede9e0;--paper3:#e4dfd4;--rule:#c8c2b4;--accent:#c4622d;--accent2:#2d6e8e;--accent3:#5a7a3a;--gold:#b8972a;--text:#2a2a2a;--text-dim:#7a7060;--good:#3d7a40;--warn:#c47a20;--bad:#b83030;--headline:var(--ink);}
+:root[data-theme="dark"]{
+  --paper:#1B1A16; --paper2:#252319; --paper3:#2E2C21;
+  --rule:#42402F;
+  --text:#EDE9DE; --text-dim:#A6A08D;
+  --headline:#F0ECE0;
+  --accent:#E08350; --accent2:#5AA0C6; --accent3:#8DBB6A; --gold:#D9B84A;
+  --good:#6DBF6E; --warn:#E0A24E; --bad:#E06868;
+}
+:root[data-theme="dark"] body::before{ opacity:0.35; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--paper);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(180,170,150,0.15) 28px);pointer-events:none;z-index:0;}
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:270px;flex-shrink:0;background:var(--ink);color:#e8e4dc;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-brand{padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-brand h2{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#f0ece4;}
+.sb-brand p{font-size:9px;color:rgba(200,190,170,0.5);font-family:'IBM Plex Mono',monospace;margin-top:3px;}
+.sb-sec{padding:14px 22px 5px;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(200,190,170,0.35);font-family:'IBM Plex Mono',monospace;}
+.ab{display:flex;align-items:center;gap:9px;padding:8px 22px;cursor:pointer;border:none;background:transparent;color:#c8c0b0;width:100%;text-align:left;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;transition:all 0.15s;border-left:2px solid transparent;}
+.ab:hover{background:rgba(255,255,255,0.05);color:#f0ece4;}
+.ab.active{background:rgba(196,98,45,0.2);color:#f0ece4;border-left-color:var(--accent);}
+.av{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;font-family:'IBM Plex Mono',monospace;}
+.ab.active .av{background:var(--accent);}
+.tdiv{height:1px;background:rgba(255,255,255,0.07);margin:5px 22px;}
+.sb-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,0.08);padding:12px 22px;}
+.sb-btn{width:100%;margin-bottom:7px;padding:8px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;display:flex;align-items:center;gap:7px;transition:all 0.15s;text-align:left;}
+.sb-btn-up{background:rgba(196,98,45,0.15);border:1px solid rgba(196,98,45,0.3);color:var(--accent);}
+.sb-btn-up:hover{background:rgba(196,98,45,0.25);}
+.sb-btn-up.has-data{color:#3d7a40;border-color:rgba(61,122,64,0.3);background:rgba(61,122,64,0.1);}
+.sb-btn-guide{background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(200,190,170,0.6);}
+.sb-btn-guide:hover{color:#f0ece4;border-color:rgba(255,255,255,0.25);}
+.sup-row{display:flex;align-items:center;gap:9px;margin-top:4px;}
+.sup-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;font-family:'IBM Plex Mono',monospace;}
+.main{flex:1;padding:30px 40px;max-width:900px;}
+.welcome{text-align:center;padding:70px 40px;color:var(--text-dim);}
+.welcome h1{font-family:'Playfair Display',serif;font-size:30px;color:var(--headline);margin-bottom:10px;}
+.mdoc{display:none;}
+.mdoc.vis{display:block;}
+.doc-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;padding-bottom:18px;border-bottom:2px solid var(--headline);}
+.doc-eye{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-family:'IBM Plex Mono',monospace;margin-bottom:5px;}
+.doc-ttl{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--headline);}
+.doc-mbti{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px;background:var(--ink);color:#f0ece4;border-radius:4px;font-size:10px;font-family:'IBM Plex Mono',monospace;}
+.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.pt1{background:rgba(196,98,45,0.1);color:var(--accent);}
+.pt2{background:rgba(45,110,142,0.1);color:var(--accent2);}
+.cbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:4px;font-size:10px;font-family:'IBM Plex Mono',monospace;font-weight:600;margin-left:6px;}
+.cprim{background:rgba(196,98,45,0.1);color:var(--accent);}
+.cbkup{background:rgba(45,110,142,0.1);color:var(--accent2);}
+.coff{background:rgba(122,112,96,0.07);color:var(--text-dim);}
+.doc-meta{text-align:right;min-width:165px;}
+.doc-meta label{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-family:'IBM Plex Mono',monospace;display:block;margin-bottom:3px;}
+.doc-meta input,.doc-meta select{background:var(--paper2);border:1px solid var(--rule);border-radius:4px;padding:5px 7px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--headline);width:150px;}
+.da{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+.btn{padding:8px 15px;border-radius:5px;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
+.btnp{background:var(--ink);color:white;}
+.btnp:hover{background:var(--accent);}
+.btno{background:transparent;color:var(--headline);border:1px solid var(--rule);}
+.btno:hover{border-color:var(--headline);}
+.btnu{background:transparent;color:var(--accent);border:1px solid rgba(196,98,45,0.35);}
+.sec{margin-bottom:18px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper2);}
+.sh{display:flex;align-items:center;gap:9px;padding:10px 15px;background:var(--paper2);border-bottom:1px solid var(--rule);cursor:pointer;}
+.sn{width:21px;height:21px;border-radius:50%;background:var(--ink);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:'IBM Plex Mono',monospace;}
+.st{font-size:13px;font-weight:600;flex:1;}
+.stag{font-size:9px;padding:2px 6px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-weight:600;letter-spacing:0.5px;}
+.tm{background:rgba(45,110,142,0.1);color:var(--accent2);}
+.tc{background:rgba(196,98,45,0.1);color:var(--accent);}
+.tp{background:rgba(90,122,58,0.1);color:var(--accent3);}
+.ta{background:rgba(184,151,42,0.1);color:var(--gold);}
+.stog{font-size:11px;color:var(--text-dim);transition:transform 0.2s;}
+.stog.open{transform:rotate(180deg);}
+.sb{padding:15px;display:block;}
+.sb.col{display:none;}
+.mgrid{display:grid;gap:9px;margin-bottom:12px;}
+.mg4{grid-template-columns:repeat(4,1fr);}
+.mc{border:1px solid var(--rule);border-radius:6px;padding:10px;background:var(--paper);position:relative;}
+.mlbl{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:4px;}
+.minp{width:100%;border:none;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500;color:var(--headline);outline:none;padding:0;line-height:1;}
+.minp::placeholder{color:var(--rule);}
+.munit{font-size:9px;color:var(--text-dim);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+.mbm{font-size:9px;margin-top:4px;padding:2px 5px;border-radius:3px;font-family:'IBM Plex Mono',monospace;}
+.bmg{background:rgba(61,122,64,0.1);color:var(--good);}
+.mst{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--rule);}
+.extbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:3px;font-size:9px;font-family:'IBM Plex Mono',monospace;font-weight:600;background:rgba(61,122,64,0.1);color:var(--good);margin-left:5px;}
+.pb{border-left:3px solid var(--accent);padding:10px 13px;margin-bottom:9px;background:rgba(196,98,45,0.04);border-radius:0 6px 6px 0;}
+.pbl{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-family:'IBM Plex Mono',monospace;margin-bottom:4px;}
+.pbt{font-size:13px;color:var(--headline);line-height:1.6;font-style:italic;}
+.pbn{font-size:11px;color:var(--text-dim);margin-top:3px;}
+.pb.strat{border-color:var(--accent2);background:rgba(45,110,142,0.04);}
+.pb.strat .pbl{color:var(--accent2);}
+.pb.grow{border-color:var(--accent3);background:rgba(90,122,58,0.04);}
+.pb.grow .pbl{color:var(--accent3);}
+.nf{width:100%;border:1px solid var(--rule);border-radius:6px;padding:10px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--headline);background:var(--paper);resize:vertical;min-height:72px;outline:none;line-height:1.6;transition:border-color 0.2s;}
+.nf:focus{border-color:var(--accent2);}
+.nl{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:5px;display:block;}
+.al{list-style:none;}
+.ai{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--paper3);}
+.ai:last-child{border-bottom:none;}
+.ac{width:14px;height:14px;border:2px solid var(--rule);border-radius:3px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.ac.chk{background:var(--good);border-color:var(--good);color:white;font-size:9px;}
+.aa-row{display:flex;gap:7px;margin-top:9px;}
+.aa-row input{flex:1;border:1px dashed var(--rule);border-radius:4px;padding:6px 10px;font-family:'IBM Plex Sans',sans-serif;font-size:12px;background:var(--paper);color:var(--headline);outline:none;}
+.aa-row input:focus{border-color:var(--accent2);border-style:solid;}
+.aa-row button{padding:6px 12px;border:none;border-radius:4px;background:var(--ink);color:white;font-size:11px;cursor:pointer;}
+.rrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.rlbl{font-size:12px;width:130px;flex-shrink:0;}
+.rstr{display:flex;gap:3px;}
+.star{width:20px;height:20px;border-radius:3px;background:var(--paper3);border:1px solid var(--rule);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--text-dim);}
+.star:hover,.star.active{background:var(--accent);border-color:var(--accent);color:white;}
+.star.active.s2{background:var(--warn);border-color:var(--warn);}
+.star.active.s3{background:var(--accent2);border-color:var(--accent2);}
+.star.active.s4{background:var(--accent3);border-color:var(--accent3);}
+.star.active.s5{background:var(--gold);border-color:var(--gold);}
+.moodrow{display:flex;gap:8px;margin-bottom:11px;}
+.mb{flex:1;padding:8px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;text-align:center;font-size:16px;transition:all 0.15s;background:var(--paper);}
+.mb.sel{border-width:2px;transform:scale(1.05);}
+.mb[data-mood="1"].sel{border-color:var(--bad);background:rgba(184,48,48,0.06);}
+.mb[data-mood="2"].sel{border-color:var(--warn);background:rgba(196,122,32,0.06);}
+.mb[data-mood="3"].sel{border-color:var(--gold);background:rgba(184,151,42,0.06);}
+.mb[data-mood="4"].sel{border-color:var(--accent3);background:rgba(90,122,58,0.06);}
+.mb[data-mood="5"].sel{border-color:var(--good);background:rgba(61,122,64,0.06);}
+.dv{height:1px;background:var(--paper3);margin:11px 0;}
+.mt10{margin-top:10px;}
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(26,26,46,0.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.mo.hid{display:none;}
+.mbox{background:var(--paper);border-radius:12px;padding:26px;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 16px 50px rgba(0,0,0,0.28);}
+.mclose{float:right;background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-dim);}
+.mttl{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:4px;}
+.msub{font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:16px;}
+.upz{border:2px dashed var(--rule);border-radius:8px;padding:22px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--paper2);margin-bottom:14px;}
+.upz:hover,.upz.drag{border-color:var(--accent);background:rgba(196,98,45,0.04);}
+.upz p{font-size:14px;font-weight:600;margin-bottom:3px;}
+.upz span{font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+.li{display:flex;align-items:center;justify-content:space-between;padding:7px 11px;background:var(--paper2);border-radius:6px;margin-bottom:5px;font-size:12px;}
+.unrb{background:rgba(184,48,48,0.07);border:1px solid rgba(184,48,48,0.18);border-radius:6px;padding:9px 13px;margin-top:8px;font-size:12px;}
+.uname{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:rgba(184,48,48,0.1);font-family:'IBM Plex Mono',monospace;font-size:11px;margin:3px;cursor:pointer;border:1px solid rgba(184,48,48,0.2);}
+.uname:hover{background:rgba(184,48,48,0.18);}
+.alias-t{width:100%;border-collapse:collapse;font-size:12px;margin-top:7px;}
+.alias-t th{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:6px 9px;text-align:left;border-bottom:1px solid var(--rule);font-family:'IBM Plex Mono',monospace;}
+.alias-t td{padding:7px 9px;border-bottom:1px solid var(--paper3);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+.anew{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:9px;align-items:center;}
+.anew input,.anew select{padding:6px 9px;border:1px solid var(--rule);border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--paper2);color:var(--headline);}
+.anew button{padding:6px 11px;border:none;border-radius:5px;background:var(--accent);color:white;font-size:12px;font-weight:600;cursor:pointer;}
+.gsec{margin-top:18px;padding-top:18px;border-top:1px solid var(--rule);}
+.grow-row{display:grid;grid-template-columns:2.2fr 0.8fr 2fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--paper3);font-size:11px;align-items:start;}
+.grow-row:last-child{border-bottom:none;}
+.ghdr{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+.gb{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;font-family:'IBM Plex Mono',monospace;}
+.gbt1{background:rgba(196,98,45,0.1);color:var(--accent);}
+.gbt2{background:rgba(45,110,142,0.1);color:var(--accent2);}
+.gbbo{background:rgba(90,122,58,0.1);color:var(--accent3);}
+@media(max-width:880px){.mg4{grid-template-columns:repeat(2,1fr);}.main{padding:18px;}}
+@media print{.sidebar,.da,.mo{display:none!important;}.sb.col{display:block!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar">
+  <div class="sb-brand"><h2>1:1 Meeting<br>Templates</h2><p>BIWEEKLY &middot; SUPPORT TEAM</p></div>
+  <div class="sb-sec">Tier 1 &mdash; Specialists</div>
+  <button class="ab" onclick="loadAgent('lucy')" id="btn-lucy"><div class="av">LP</div><div><div style="font-size:12px;font-weight:500">Lucy Padilla</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">ENTJ-A &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('sebastian')" id="btn-sebastian"><div class="av">SS</div><div><div style="font-size:12px;font-weight:500">Sebastian Sanchez</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">INTJ-A &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('jonathan')" id="btn-jonathan"><div class="av">JR</div><div><div style="font-size:12px;font-weight:500">Jonathan Rondon</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">INTJ-T &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('mariana')" id="btn-mariana"><div class="av">MD</div><div><div style="font-size:12px;font-weight:500">Mariana De Sousa</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">ISTJ-A &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('santiago')" id="btn-santiago"><div class="av">SY</div><div><div style="font-size:12px;font-weight:500">Santiago Yepes</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">INTJ-A &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('obed')" id="btn-obed"><div class="av">OT</div><div><div style="font-size:12px;font-weight:500">Obed Tejada</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">INFJ-A &middot; T1</div></div></button>
+  <button class="ab" onclick="loadAgent('andres')" id="btn-andres"><div class="av">AM</div><div><div style="font-size:12px;font-weight:500">Andres Mejia</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">ENTJ-A &middot; T1</div></div></button>
+  <div class="tdiv"></div>
+  <div class="sb-sec">Tier 2 &mdash; Engineers</div>
+  <button class="ab" onclick="loadAgent('mary')" id="btn-mary"><div class="av">MH</div><div><div style="font-size:12px;font-weight:500">Mary Hernandez</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">ENTJ-A &middot; T2</div></div></button>
+  <button class="ab" onclick="loadAgent('laura')" id="btn-laura"><div class="av">LP2</div><div><div style="font-size:12px;font-weight:500">Laura Posada</div><div style="font-size:9px;opacity:0.5;font-family:'IBM Plex Mono',monospace">ENTJ-A &middot; T2</div></div></button>
+  <div class="sb-bottom">
+    <button class="sb-btn sb-btn-guide" id="themeToggleBtn" onclick="toggleTheme()">
+      &#9788; Light mode
+    </button>
+    <button class="sb-btn sb-btn-up" id="sbUpBtn" onclick="openModal()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload CSV Data
+    </button>
+    <button class="sb-btn sb-btn-guide" onclick="openModal('guide')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Report Guide
+    </button>
+    <div class="sup-row"><div class="sup-av">OS</div><div><div style="font-size:12px;font-weight:500;color:#f0ece4">Omar Salcedo</div><div style="font-size:9px;opacity:0.45;font-family:'IBM Plex Mono',monospace">ENTP-A &middot; Supervisor</div></div></div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="welcome" id="welcome">
+    <h1>Select a team member</h1>
+    <p style="font-size:14px;line-height:1.7;max-width:440px;margin:0 auto">Choose an agent from the sidebar. Upload Zendesk CSVs to auto-populate metrics, or enter values manually. Each template is personalized for the agent&rsquo;s MBTI profile.</p>
+  </div>
+
+  <div class="mdoc" id="mdoc">
+    <div class="da">
+      <button class="btn btnp" onclick="window.print()">&#128424; Print / PDF</button>
+      <button class="btn btno" onclick="clearForm()">&#8634; Clear</button>
+      <button class="btn btno" onclick="copyNotes()">&#128203; Copy Notes</button>
+      <button class="btn btnu" onclick="openModal()">&#128194; Upload CSVs</button>
+    </div>
+
+    <div class="doc-hdr">
+      <div>
+        <div class="doc-eye">1:1 Meeting &middot; Biweekly</div>
+        <div class="doc-ttl" id="dTitle">&mdash;</div>
+        <div style="margin-top:6px">
+          <span class="doc-mbti" id="dMbti">&mdash;</span>
+          <span class="pill" id="dTier" style="margin-left:6px">&mdash;</span>
+          <span class="cbadge" id="dChat">&mdash;</span>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <label>Meeting Date</label><input type="date" id="mDate">
+        <div style="margin-top:7px"><label>Meeting #</label><input type="number" id="mNum" min="1" value="1" style="width:70px"></div>
+        <div style="margin-top:7px"><label>Duration</label>
+          <select id="mDur" style="width:110px"><option>30 min</option><option selected>45 min</option><option>60 min</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- S1 PULSE -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">1</div><div class="st">Pulse Check &amp; Opening</div><span class="stag tp">Personal</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:9px;font-family:'IBM Plex Mono',monospace">&#9201; ~5 min &middot; <span id="oStyle">&mdash;</span></div>
+      <div class="pb"><div class="pbl">Opening Question</div><div class="pbt" id="oQ">&mdash;</div><div class="pbn" id="oNote">&mdash;</div></div>
+      <div style="margin-top:11px">
+        <div class="nl">How are they showing up today?</div>
+        <div class="moodrow">
+          <div class="mb" data-mood="1" onclick="setMood(1)" title="Struggling">&#128532;</div>
+          <div class="mb" data-mood="2" onclick="setMood(2)" title="Flat">&#128528;</div>
+          <div class="mb" data-mood="3" onclick="setMood(3)" title="Okay">&#128578;</div>
+          <div class="mb" data-mood="4" onclick="setMood(4)" title="Good">&#128522;</div>
+          <div class="mb" data-mood="5" onclick="setMood(5)" title="Energized">&#128640;</div>
+        </div>
+        <textarea class="nf" id="pNotes" placeholder="Notes from pulse check..."></textarea>
+      </div>
+    </div></div>
+
+    <!-- S2 METRICS -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">2</div><div class="st">Metrics Review</div><span class="stag tm">Metrics</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:11px;font-family:'IBM Plex Mono',monospace">&#9201; ~10 min &middot; Values auto-fill from uploaded CSVs &middot; <button onclick="openModal()" style="background:none;border:none;color:var(--accent);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;text-decoration:underline;padding:0">Upload new files</button></div>
+      <div id="metricsArea"></div>
+      <div class="mt10">
+        <div class="nl">Metrics Discussion Notes</div>
+        <textarea class="nf" id="mNotes" placeholder="What stood out? What needs attention? Period + YTD context."></textarea>
+      </div>
+    </div></div>
+
+    <!-- S3 WINS -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">3</div><div class="st">Wins &amp; Recognition</div><span class="stag tp">Recognition</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div class="pb grow"><div class="pbl">Recognition Framing</div><div class="pbt" id="wFrame">&mdash;</div></div>
+      <div class="nl mt10">Wins this period</div>
+      <textarea class="nf" id="wNotes" placeholder="Specific wins, positive feedback, strong tickets..."></textarea>
+    </div></div>
+
+    <!-- S4 COACHING -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">4</div><div class="st">Coaching &amp; Development</div><span class="stag tc">Coaching</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:9px;font-family:'IBM Plex Mono',monospace">&#9201; ~12 min &middot; MBTI-adapted coaching prompts</div>
+      <div class="pb"><div class="pbl">Improvement Focus</div><div class="pbt" id="cQ1">&mdash;</div></div>
+      <div class="pb strat"><div class="pbl">Growth Question</div><div class="pbt" id="cQ2">&mdash;</div></div>
+      <div class="pb grow"><div class="pbl">Challenge Question</div><div class="pbt" id="cQ3">&mdash;</div></div>
+      <div class="dv"></div>
+      <div class="nl">Coaching Notes</div>
+      <textarea class="nf" id="cNotes" placeholder="What did they commit to improving?"></textarea>
+    </div></div>
+
+    <!-- S5 BLOCKERS -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">5</div><div class="st">Blockers &amp; Support Needed</div><span class="stag tc">Support</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div class="pb"><div class="pbl">Framing for <span id="bMbti">&mdash;</span></div><div class="pbt" id="bQ">&mdash;</div></div>
+      <div class="nl mt10">Blockers Noted</div>
+      <textarea class="nf" id="bNotes" placeholder="What's getting in the way? What do they need from you?"></textarea>
+    </div></div>
+
+    <!-- S6 ASSESSMENT -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">6</div><div class="st">Omar&apos;s Assessment</div><span class="stag ta">Private</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div style="font-size:10px;color:var(--text-dim);margin-bottom:11px;font-family:'IBM Plex Mono',monospace">Your private assessment &mdash; not shared. 1=Needs Work &rarr; 5=Exceptional</div>
+      <div id="rArea"></div>
+      <div class="mt10"><div class="nl">Private Notes</div><textarea class="nf" id="prNotes" placeholder="Observations, patterns, escalation concerns..."></textarea></div>
+    </div></div>
+
+    <!-- S7 ACTIONS -->
+    <div class="sec"><div class="sh" onclick="toggleSec(this)"><div class="sn">7</div><div class="st">Action Items &amp; Next Steps</div><span class="stag ta">Actions</span><span class="stog open">&#9662;</span></div>
+    <div class="sb">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:9px;font-family:'IBM Plex Mono',monospace">&#9201; ~5 min &middot; Confirm commitments before closing</div>
+      <ul class="al" id="aList"></ul>
+      <div class="aa-row">
+        <input type="text" id="aInp" placeholder="Add action item...">
+        <select id="aOwn" style="border:1px solid var(--rule);border-radius:4px;padding:5px;background:var(--paper);font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--headline)">
+          <option>Agent</option><option>Omar</option><option>Both</option>
+        </select>
+        <button onclick="addAction()">+ Add</button>
+      </div>
+      <div class="dv"></div>
+      <div class="nl">Next 1:1 Preview</div>
+      <textarea class="nf" id="nxNotes" placeholder="Topics to carry forward / seeds for next meeting..."></textarea>
+    </div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mo hid" id="modal">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal()">&#x2715;</button>
+    <div class="mttl">Upload CSV Data</div>
+    <div class="msub">Upload Zendesk exports to auto-populate metrics &middot; Names extracted automatically from each file</div>
+
+    <div class="upz" id="dropZone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+      <div style="font-size:22px;margin-bottom:7px">&#128194;</div>
+      <p>Drag &amp; drop CSV files here</p>
+      <span>All formats auto-detected &middot; multiple files at once</span>
+      <div style="margin-top:11px">
+        <button onclick="event.stopPropagation();document.getElementById('fIn').click()" style="padding:7px 15px;border:none;border-radius:6px;background:var(--accent);color:white;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Browse Files</button>
+      </div>
+    </div>
+    <input type="file" id="fIn" accept=".csv" multiple style="display:none" onchange="handleFiles(this.files)">
+
+    <div id="unrecBanner" style="display:none" class="unrb">
+      <strong style="color:var(--bad)">&#9888; Unrecognized names in last upload</strong> &mdash; click to assign:
+      <div id="unrecNames" style="margin-top:5px"></div>
+    </div>
+    <div id="logArea" style="margin-top:11px"></div>
+
+    <!-- Alias Manager -->
+    <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:3px">Name Alias Manager</div>
+      <div style="font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:7px">Map CSV name variations to agents. Saved for this session.</div>
+      <table class="alias-t">
+        <thead><tr><th>CSV Name</th><th>Maps to Agent</th><th></th></tr></thead>
+        <tbody id="aliasBody"></tbody>
+      </table>
+      <div class="anew">
+        <input type="text" id="aNameIn" placeholder="CSV name e.g. 'L. Padilla'">
+        <select id="aAgSel">
+          <option value="">&#8212; Select agent &#8212;</option>
+          <option value="lucy">Lucy Padilla</option><option value="sebastian">Sebastian Sanchez</option>
+          <option value="jonathan">Jonathan Rondon</option><option value="mariana">Mariana De Sousa</option>
+          <option value="santiago">Santiago Yepes</option><option value="obed">Obed Tejada</option>
+          <option value="andres">Andres Mejia</option><option value="mary">Mary Hernandez</option>
+          <option value="laura">Laura Posada</option>
+        </select>
+        <button onclick="addAlias()">Add</button>
+      </div>
+    </div>
+
+    <!-- Report Guide -->
+    <div class="gsec" id="guideSection">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">&#128203; Report Guide &mdash; What to export from Zendesk</div>
+      <div style="font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:11px">All reports must include the <strong>Assignee name</strong> column. Export from Zendesk Explore then upload here.</div>
+      <div class="grow-row" style="padding-bottom:6px"><div class="ghdr">Report Name</div><div class="ghdr">Used for</div><div class="ghdr">Metrics extracted</div></div>
+      <div class="grow-row"><div><strong>Efficiency &mdash; First Reply Time Median</strong><br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Efficiency reports</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">FRT per agent (avg minutes &rarr; hours)</div></div>
+      <div class="grow-row"><div><strong>Tickets Created</strong> (drill-down, date range)<br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Tickets</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">Tickets Assigned count</div></div>
+      <div class="grow-row"><div><strong>Tickets Solved</strong> (drill-down, date range)<br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Tickets</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">Tickets Resolved count + Avg TTR (created &rarr; solved days)</div></div>
+      <div class="grow-row"><div><strong>Tickets Reopened</strong> (drill-down, date range)<br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Tickets</span></div><div><span class="gb gbt1">T1 only</span></div><div style="color:var(--text-dim)">Reopened Tickets count</div></div>
+      <div class="grow-row"><div><strong>Satisfaction &mdash; Good tickets</strong><br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Satisfaction</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">CSAT good ratings &rarr; CSAT % (good &divide; total)</div></div>
+      <div class="grow-row"><div><strong>Satisfaction &mdash; Bad tickets</strong><br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; Satisfaction</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">CSAT bad ratings &rarr; CSAT %</div></div>
+      <div class="grow-row"><div><strong>SLA Achievement Rate</strong><br><span style="font-size:10px;color:var(--text-dim)">Explore &rarr; SLAs</span></div><div><span class="gb gbbo">T1 + T2</span></div><div style="color:var(--text-dim)">SLA Achievement % + Breached FRT ticket count</div></div>
+      <div class="grow-row"><div><strong>Backline &mdash; On Hold / Open / Pending / In Progress / Solved</strong><br><span style="font-size:10px;color:var(--text-dim)">Zendesk views or custom export</span></div><div><span class="gb gbt2">T2 only</span></div><div style="color:var(--text-dim)">Tickets Escalated count (all active backline tickets = escalated)</div></div>
+    </div>
+
+    <div style="margin-top:18px;text-align:right">
+      <button onclick="closeModal()" style="padding:8px 18px;border:none;border-radius:6px;background:var(--ink);color:white;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const AM = {
+  lucy:     {name:"Lucy Padilla",    tier:1,mbti:"ENTJ-A",chat:["Week 2 (5/24)","Week 7 (6/28)"],chatRole:"primary"},
+  sebastian:{name:"Sebastian Sanchez",tier:1,mbti:"INTJ-A",chat:["Week 3 (5/31)","Week 5 (6/14)","Week 8 (7/05)"],chatRole:"backup"},
+  jonathan: {name:"Jonathan Rondon", tier:1,mbti:"INTJ-T",chat:["Week 5 (6/14)"],chatRole:"primary"},
+  mariana:  {name:"Mariana De Sousa",tier:1,mbti:"ISTJ-A",chat:["Week 1 (5/17)","Week 6 (6/21)"],chatRole:"primary"},
+  santiago: {name:"Santiago Yepes",  tier:1,mbti:"INTJ-A",chat:["Week 6 (6/21)"],chatRole:"primary"},
+  obed:     {name:"Obed Tejada",     tier:1,mbti:"INFJ-A",chat:["Week 2 (5/24)","Week 9 (7/12)"],chatRole:"backup"},
+  andres:   {name:"Andres Mejia",    tier:1,mbti:"ENTJ-A",chat:["Week 1 (5/17)","Week 4 (6/07)","Week 10 (7/19)"],chatRole:"backup"},
+  mary:     {name:"Mary Hernandez",  tier:2,mbti:"ENTJ-A",chat:[],chatRole:"none"},
+  laura:    {name:"Laura Posada",    tier:2,mbti:"ENTJ-A",chat:[],chatRole:"none"},
+};
+const CO = {
+  lucy:{oStyle:"Direct & energizing — ENTJs want to get moving fast",oQ:"What's the one thing you're most focused on crushing this week?",oNote:"ENTJs respond well to purposeful, goal-forward openers. Skip small talk and connect immediately to growth.",wF:"Lucy is results-oriented — call out specific measurable wins. ENTJs internalize recognition more when it's tied to impact. Try: 'Your FRT on X ticket was a direct win for the team because...'",cQ1:"Your FRT in late May dropped to ~75 min avg — a huge improvement from 413 min in early May. What changed? I want to understand exactly what you did differently.",cQ2:"Your YTD SLA is 82.5% — 41 First Reply Time breaches since January. May was better but the pattern is clear. What's your honest read on what keeps causing FRT SLA misses — is it ticket arrival time, prioritization, or something else?",cQ3:"I want to challenge you — what would it look like if you led a mini-session with the team sharing your best approach to high-priority tickets?",bQ:"What's the biggest thing slowing you down right now — I want to clear it for you.",defAct:"Share FRT improvement strategy in team channel",ratings:["FRT Trend","Ticket Quality","Ownership","Team Contribution","Growth Mindset"]},
+  sebastian:{oStyle:"Strategic & structured — INTJs appreciate efficiency and preparation",oQ:"What's been the most interesting or complex ticket you've worked on this period — and what did you learn from it?",oNote:"INTJs are energized by intellectual depth. Avoid surface pleasantries; connect to their analytical nature immediately.",wF:"Sebastian will dismiss surface praise. Anchor recognition in data: 'Your FRT improved 63% from April to May — that's a systematic improvement, not luck. What drove that?' Let them explain their own win.",cQ1:"Looking at your numbers — what pattern do you see in the tickets where your FRT is highest? What's the root cause from your analysis?",cQ2:"Your YTD CSAT is 92.3% — 2 bad ratings, the lowest on T1. And SLA is 80.8% YTD — 47 FRT breaches. These two signals together tell me something systemic is happening, not just a bad month. What's your theory on what they have in common?",cQ3:"INTJs often have the best strategic view of the process. What's one thing about how we operate that you think we should change — and why?",bQ:"What's inefficient or unclear in your workflow right now that's costing you time?",defAct:"Document top 3 ticket-handling strategies for team knowledge base",ratings:["FRT Trend","Ticket Quality","System Thinking","Independence","Strategic Input"]},
+  jonathan:{oStyle:"Thoughtful & supportive — INTJ-T needs psychological safety before diving in",oQ:"How are you feeling about your workload right now — honestly?",oNote:"The -T variant means Jonathan can be self-critical and prone to stress. Open with genuine check-in before metrics. Don't rush to performance talk.",wF:"Jonathan may undervalue his own wins. Be specific: 'I noticed you handled X tickets. That's something I want to highlight specifically.' Then ask him to own it.",cQ1:"You had 8 reopened tickets this month — second highest on the team. Walk me through what 'done' looks like to you before you close a ticket. I want to understand your close criteria.",cQ2:"Your SLA achievement is 89.6% — 8 breaches, all Agent Work Time. You have 2 active breaches right now. When you look at those tickets, what's the pattern — are you getting pulled away, or is it specific ticket types that take longer?",cQ3:"What would make you feel more confident in your role here — what does 'I'm performing at my best' look like to you?",bQ:"Is there anything causing you stress or uncertainty right now — professionally or about the team dynamic?",defAct:"Check in mid-week by Slack to see how chat week is going",ratings:["FRT Trend","Ticket Quality","Self-Management","Reliability","Wellbeing"]},
+  mariana:{oStyle:"Structured & procedural — ISTJs trust process and preparation",oQ:"Walk me through how your week went — what went according to plan, and what didn't?",oNote:"ISTJs appreciate structure and predictability. Consistency in your 1:1 format builds trust with Mariana.",wF:"Mariana finds meaning in reliability and consistency. Recognize patterns not just peaks: 'Your CSAT has been consistent for 3 periods in a row — that takes real discipline, and it doesn't happen by accident.'",cQ1:"Looking at your process for handling email tickets — is there any step where you feel you lose the most time? Walk me through your typical flow.",cQ2:"You're one of our most consistent performers. What does your personal standard look like for a ticket to be 'done right'?",cQ3:"If I gave you the chance to document the ideal support workflow for the team, would you take it? What would you want to include?",bQ:"Are there any process gaps or unclear guidelines that make your job harder than it needs to be?",defAct:"Provide written summary of current ticket workflow for team doc",ratings:["FRT Trend","Consistency","Process Adherence","Ticket Quality","Team Reliability"]},
+  santiago:{oStyle:"Strategic & efficiency-focused — INTJs appreciate precision and purpose",oQ:"What's one thing from this period you did better than before — and what specifically changed?",oNote:"INTJs are analytical self-improvers. Start with reflection. They don't like wasted meeting time.",wF:"Santiago has consistently good SLA numbers. Recognize the craft: 'Your SLA is 99.5% YTD — best on the team. What's your process for staying that consistent?' Invite analysis, not just acknowledgment.",cQ1:"You're the only T1 agent this month with a growing queue — 66 assigned, 61 resolved, 6 still open. Your TTR and FRT are solid. So what's keeping those 6 tickets from closing?",cQ2:"Your FRT is excellent. Now let's look at long-term growth. What's the most intellectually challenging ticket category you're seeing — and how are you building expertise there?",cQ3:"Long-term, what role do you see yourself growing into? How does your work today connect to that?",bQ:"What's the one thing I could do or change that would make you more effective in your role?",defAct:"Share one process insight or tip with the team this period",ratings:["FRT Trend","Resolution Speed","Ticket Complexity","Team Impact","Growth Direction"]},
+  obed:{oStyle:"Meaningful & empathetic — INFJs need connection before performance",oQ:"How are you feeling about the team lately — and about your own work?",oNote:"INFJs are deeply perceptive and motivated by meaning. Open with genuine connection. They will disengage if the 1:1 feels purely transactional.",wF:"Connect Obed's wins to impact on customers and the team — not just metrics. 'This ticket you resolved — I saw the customer's response. That matters. That's the kind of support we're here to provide.'",cQ1:"When you're handling a difficult or emotional customer, what's your approach? I want to understand your method — because I think others could learn from it.",cQ2:"What type of ticket or interaction gives you the most energy? And which one drains you the most?",cQ3:"If you could change one thing about how we support customers — not processes, but the way we show up — what would it be?",bQ:"Is there anything about how the team is operating right now that's bothering you — even if it's hard to put into words?",defAct:"Share one customer-interaction insight in team retrospective",ratings:["FRT Trend","Customer Empathy","Ticket Quality","Team Cohesion","Sustainability"]},
+  andres:{oStyle:"Direct & competitive — ENTJs are motivated by challenges and rankings",oQ:"You've had the best FRT on the team. What's your system?",oNote:"Andres is already performing well on FRT. Open by acknowledging his strength and invite him to articulate his process — this builds self-awareness.",wF:"Andres responds to ranking and comparison. 'You were #1 on FRT. That's not an accident — what does that say about how you approach your work?'",cQ1:"You have the best FRT on the team at 18 min avg — genuinely excellent. But YTD you've only been assigned 64 tickets while Mariana has 411, Jonathan 374, Lucy 316. That's not a performance issue — it looks like a routing issue. Are you seeing tickets come in and getting passed over, or is the queue just not reaching you?",cQ2:"Your SLA rate is 87.2% this period — lowest on the team despite lowest volume. With only 20 tickets assigned, 5 breaches is disproportionate. What's going on with those specific tickets?",cQ3:"Have you thought about mentoring newer agents? Specifically teaching your FRT approach? How would you want to do that?",bQ:"What's the thing that most prevents you from operating at 100% — and what do you need from me to remove it?",defAct:"Lead a 10-min FRT tips session for the team",ratings:["FRT Trend","Resolution Efficiency","Leadership Potential","Ticket Quality","Peer Impact"]},
+  mary:{oStyle:"Strategic & results-driven — ENTJ-A Tier 2, focused on complex escalations",oQ:"What's the most complex case you've owned this period, and what was the outcome?",oNote:"Mary is Tier 2 and ENTJ — she thinks in systems and outcomes. Open with complexity and strategy. Avoid operational micro-questions.",wF:"Recognize strategic contributions: 'The escalations you handled this period — what was the pattern? You're seeing things the Tier 1 team isn't yet.'",cQ1:"Your YTD SLA is 87.3% — 18 FRT breaches since January. May was your best SLA month. You cleared 17 backlog tickets including one 188 days old — that's real work. But you still have 14 unsolved, 7 on Hold. Let's go through those Hold tickets — which are genuinely EE-blocked and which can you action this week?",cQ2:"YTD your CSAT is 88.9% — 2 bad ratings on 18 surveys, the weakest CSAT on the team. I want to look at both of those tickets together. Walk me through each one — what happened, and what would you do differently?",cQ3:"Where do you want to be growing technically right now? What's the skill area you're most focused on developing?",bQ:"What's slowing down your ticket resolution — tools, process, or people gaps?",defAct:"Document top 3 Tier 1 escalation patterns for coaching session",ratings:["FRT Trend","Escalation Quality","CSAT Recovery","Cross-tier Collaboration","Technical Growth"]},
+  laura:{oStyle:"Direct & analytical — ENTJ Tier 2, focused on complex resolution and escalation management",oQ:"Walk me through the most challenging ticket you owned this period — what was your approach?",oNote:"Laura is ENTJ with a broader scope on TTR. Open with qualitative depth before the numbers conversation.",wF:"Laura's resolution rate is strong. Frame wins around impact: 'You resolved X tickets this period including the escalations. What was the hardest one to close, and how did you get there?'",cQ1:"I want to start with your reopen rate because it's the signal I'm most focused on with you. YTD you have 59 tickets reopened out of 250 solved — that's a 23.6% reopen rate, more than double anyone else on the team. Walk me through what 'done' looks like to you before you close a ticket. What's your close criteria?",cQ2:"Your backline queue has 17 unsolved — 9 on Hold, oldest is 28 days old. Let's go through those together: which are genuinely waiting on EE, and which ones can you move forward this week? I want a plan on at least 3 of them before we close this meeting.",cQ3:"If you had a direct line to product or engineering to fix one recurring customer pain point, what would it be?",bQ:"Are there any Tier 1 escalations coming to you that shouldn't be — or ones that should come faster?",defAct:"Create escalation criteria doc for one ticket category",ratings:["FRT Trend","TTR (Escalations)","Reopen Rate","Tier 1 Coaching Contribution","Technical Depth"]},
+};
+
+// T1: FRT, CSAT(96%), Avg TTR, Assigned, Resolved, Reopened, SLA(95%), Breached FRT
+const T1M = [
+  {id:"frt",     lbl:"Avg FRT (Email)",    unit:"hrs",    ph:"0.0", bm:[{v:1,t:"<1hr = Excellent"},{v:4,t:"<4hr = Good"},{v:8,t:"<8hr = Average"}]},
+  {id:"csat",    lbl:"CSAT Score",         unit:"%",      ph:"97.0",bm:[{v:96,t:"\u226596% = Target (96%)"},{v:90,t:"\u226590% = Acceptable"},{v:0,t:"<90% = Needs Work"}]},
+  {id:"ttr",     lbl:"Avg TTR",            unit:"days",   ph:"0.0", bm:[{v:5,t:"<5 days"},{v:10,t:"<10 days"},{v:99,t:">10 days"}]},
+  {id:"assigned",lbl:"Tickets Assigned",   unit:"tickets",ph:"0",   bm:null},
+  {id:"resolved",lbl:"Tickets Resolved",   unit:"tickets",ph:"0",   bm:null},
+  {id:"reopened",lbl:"Reopened Tickets",   unit:"tickets",ph:"0",   bm:null},
+  {id:"sla",     lbl:"SLA Achievement",    unit:"%",      ph:"95.0",bm:[{v:95,t:"\u226595% = Target (95%)"},{v:90,t:"\u226590% = Acceptable"},{v:0,t:"<90% = At Risk"}]},
+  {id:"frtbreach",lbl:"Breached FRT Tickets",unit:"tickets",ph:"0", bm:null},
+];
+// T2: FRT, Assigned, Resolved, TTR, CSAT, SLA, Escalated
+const T2M = [
+  {id:"frt",      lbl:"Avg FRT (Email)",   unit:"hrs",    ph:"0.0", bm:[{v:1,t:"<1hr = Excellent"},{v:4,t:"<4hr = Good"},{v:8,t:"<8hr = Average"}]},
+  {id:"assigned", lbl:"Tickets Assigned",  unit:"tickets",ph:"0",   bm:null},
+  {id:"resolved", lbl:"Tickets Resolved",  unit:"tickets",ph:"0",   bm:null},
+  {id:"ttr",      lbl:"Avg TTR",           unit:"days",   ph:"0.0", bm:[{v:7,t:"<7 days"},{v:14,t:"<14 days"},{v:99,t:">14 days"}]},
+  {id:"csat",     lbl:"CSAT Score",        unit:"%",      ph:"97.0",bm:[{v:96,t:"\u226596% = Target (96%)"},{v:90,t:"\u226590% = Acceptable"},{v:0,t:"<90% = Needs Work"}]},
+  {id:"sla",      lbl:"SLA Achievement",   unit:"%",      ph:"95.0",bm:[{v:95,t:"\u226595% = Target (95%)"},{v:90,t:"\u226590% = Acceptable"},{v:0,t:"<90% = At Risk"}]},
+  {id:"escalated",lbl:"Tickets Escalated", unit:"tickets",ph:"0",   bm:null},
+];
+
+const STORE = {
+  period:{
+    lucy:     {frt:1.25,csat:100,ttr:2.2, assigned:46,resolved:48,reopened:6, sla:94.7,frtbreach:5},
+    sebastian:{frt:2.40,csat:100,ttr:3.2, assigned:45,resolved:50,reopened:6, sla:89.9,frtbreach:9},
+    jonathan: {frt:7.38,csat:100,ttr:3.9, assigned:40,resolved:43,reopened:8, sla:89.6,frtbreach:8},
+    mariana:  {frt:4.94,csat:100,ttr:2.7, assigned:76,resolved:81,reopened:8, sla:98.0,frtbreach:3},
+    santiago: {frt:1.38,csat:100,ttr:2.5, assigned:66,resolved:61,reopened:6, sla:98.4,frtbreach:2},
+    obed:     {frt:2.27,csat:100,ttr:2.5, assigned:33,resolved:32,reopened:3, sla:92.3,frtbreach:5},
+    andres:   {frt:0.30,csat:100,ttr:3.1, assigned:20,resolved:19,reopened:4, sla:87.2,frtbreach:5},
+    mary:     {frt:8.91,csat:50, ttr:5.7, assigned:28,resolved:31,escalated:14,sla:95.8,frtbreach:1},
+    laura:    {frt:15.77,csat:100,ttr:4.1,assigned:37,resolved:36,escalated:17,sla:88.4,frtbreach:5},
+  },
+  ytd:{
+    lucy:     {csat:96.9, sla:82.5, created:316,solved:315,reopened:33,ttr:3.3, frtMed:39, note:"41 FRT breaches YTD — FRT is the persistent pattern"},
+    sebastian:{csat:92.3, sla:80.8, created:301,solved:338,reopened:32,ttr:10.4,frtMed:22, note:"47 FRT breaches YTD — Jan TTR (34d) was backlog; Feb\u2013May avg 4.4d"},
+    jonathan: {csat:100.0,sla:95.6, created:374,solved:374,reopened:32,ttr:4.4, frtMed:23, note:"12 FRT breaches YTD \u2014 net-zero queue, most balanced T1"},
+    mariana:  {csat:96.8, sla:98.7, created:411,solved:416,reopened:36,ttr:3.3, frtMed:3,  note:"4 breaches on 411 tickets \u2014 best quality-to-volume ratio"},
+    santiago: {csat:100.0,sla:99.5, created:203,solved:193,reopened:22,ttr:2.2, frtMed:7,  note:"1 breach YTD \u2014 top SLA on team, queue slightly negative (-10)"},
+    obed:     {csat:100.0,sla:97.6, created:132,solved:126,reopened:13,ttr:2.4, frtMed:2,  note:"3 breaches YTD \u2014 lowest reopen count relative to volume"},
+    andres:   {csat:100.0,sla:95.0, created:64, solved:63, reopened:10,ttr:2.1, frtMed:4,  note:"64 tickets YTD vs avg ~220 for peers \u2014 routing imbalance?"},
+    mary:     {csat:88.9, sla:87.3, created:226,solved:203,reopened:29,ttr:16.2,frtMed:17, note:"18 FRT breaches \u00b7 2 bad CSAT ratings \u00b7 34 unsolved \u00b7 Backline avg age 8d"},
+    laura:    {csat:96.3, sla:89.2, created:268,solved:250,reopened:59,ttr:14.6,frtMed:15, note:"59 reopens YTD \u2014 highest on team \u00b7 33 unsolved \u00b7 Backline avg age 13d"},
+  },
+  notes:{
+    lucy:     "MAY: CSAT 100% (8/8). SLA 94.7% \u2014 5 breached FRT. TTR 2.2d (fastest T1). 48 resolved (+2 net). FRT ~75min late May.\n\nYTD TREND: SLA 82.5% \u2014 41 FRT breaches Jan\u2013May. Persistent pattern. FRT improving (238min \u2192 69min) but SLA needs a structured plan. CSAT 96.9% YTD. 33 reopens on 315 solved (10.5%).",
+    sebastian:"MAY: CSAT 100% (7/7). SLA 89.9% \u2014 9 breached FRT. \u26a0\ufe0f 1 active breach (Premium). TTR 3.2d, 50 resolved (+5 net).\n\nYTD TREND: SLA 80.8% \u2014 47 FRT breaches YTD, worst on team. Jan TTR was 34d (old backlog); Feb\u2013May avg 4.4d \u2014 real improvement. CSAT 92.3% YTD \u2014 2 bad ratings.",
+    jonathan: "MAY: CSAT 100% (4/4). SLA 89.6% \u2014 8 breached FRT. \u26a0\ufe0f 2 active breaches. TTR 3.9d, 8 reopens.\n\nYTD TREND: SLA 95.6% YTD \u2014 meeting target. Net-zero queue (374/374). CSAT 100% YTD. 32 reopens on 374 solved (8.6%). May TTR spike worth watching.",
+    mariana:  "MAY: CSAT 100% (10/10). SLA 98.0% \u2014 3 breached FRT. 76 assigned, 81 resolved (+5 net). TTR 2.7d.\n\nYTD TREND: SLA 98.7% \u2014 best on team. 411 tickets created (highest volume). CSAT 96.8% YTD. 36 reopens on 416 solved (8.7%). Team anchor. Protect her capacity.",
+    santiago: "MAY: CSAT 100% (9/9). SLA 98.4% \u2014 best this period. 61/66 resolved (-5 queue gap). TTR 2.5d, FRT 1.4h.\n\nYTD TREND: SLA 99.5% \u2014 highest YTD. FRT median 7min. 22 reopens on 193 solved (11.4%) \u2014 slightly elevated. Santiago has metrics to grow into a lead role.",
+    obed:     "MAY: CSAT 100% (3/3). SLA 92.3% \u2014 5 breached FRT. \u26a0\ufe0f 1 active breach. 32/33 resolved, 3 reopens (best quality on T1).\n\nYTD TREND: SLA 97.6%. FRT median 2min \u2014 fastest on team. 13 reopens on 126 solved (10.3%). Quality is excellent. Coaching opportunity: volume ramp.",
+    andres:   "MAY: CSAT 100% (1/1 \u2014 low sample). SLA 87.2% \u2014 5 breached FRT, lowest SLA on team despite lowest volume. FRT 0.3h best on team. Only 20 assigned.\n\nYTD TREND: 64 tickets YTD vs avg ~220 for peers. SLA 95.0% overall. FRT median 4min. 10 reopens on 63 solved (15.9% \u2014 highest T1 reopen rate).",
+    mary:     "MAY: CSAT 50% (1 good, 1 bad). SLA 95.8% \u2014 1 breached FRT. Cleared 17 backlog incl. 188d-old. 14 unsolved, 7 on Hold.\n\nYTD TREND: CSAT 88.9% \u2014 2 bad ratings, weakest on team. SLA 87.3% \u2014 18 FRT breaches. TTR 16.2d avg (EE-driven). 34 unsolved. 29 reopens on 203 solved (14.3%).",
+    laura:    "MAY: CSAT 100% (5/5). SLA 88.4% \u2014 5 breached FRT (TrendMicro). 17 unsolved (most on team), 9 on Hold, 9 reopens.\n\nYTD TREND: 59 reopens on 250 solved \u2014 23.6% reopen rate, highest by far on team. SLA 89.2% \u2014 18 breaches. TTR 14.6d avg. 33 unsolved. Oldest backline ticket 28d old.",
+  },
+  aliases:{},
+  log:[],
+  label:"May 2026",
+};
+
+const BN = {'lucy p':'lucy','lucy padilla':'lucy','sebastian s':'sebastian','sebastian sanchez':'sebastian','jonathan r':'jonathan','jonathan rondon':'jonathan','mariana d':'mariana','mariana de sousa':'mariana','santiago yepes':'santiago','obed tejeda':'obed','obed tejada':'obed','andres mejia':'andres','mary h':'mary','mary hernandez':'mary','laura posada':'laura'};
+function rk(n){if(!n)return null;const l=n.trim().toLowerCase();return BN[l]||STORE.aliases[l]||null;}
+
+let curA=null;
+
+function loadAgent(k){
+  const m=AM[k],c=CO[k];if(!m||!c)return;curA=k;
+  document.querySelectorAll('.ab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+k).classList.add('active');
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('mdoc').classList.add('vis');
+  document.getElementById('dTitle').textContent=m.name;
+  document.getElementById('dMbti').textContent=m.mbti+' \u00b7 '+(m.mbti.startsWith('EN')||m.mbti.startsWith('ES')?'Extrovert':'Introvert');
+  const tp=document.getElementById('dTier');tp.textContent=m.tier===1?'Tier 1':'Tier 2';tp.className='pill '+(m.tier===1?'pt1':'pt2');
+  const cb=document.getElementById('dChat');
+  if(m.tier===2){cb.textContent='Tier 2 \u2014 Backline Queue';cb.className='cbadge coff';}
+  else if(m.chatRole==='primary'){cb.textContent='\uD83D\uDCC5 '+m.chat[0];cb.className='cbadge cprim';}
+  else{cb.textContent='\uD83D\uDD01 Backup: '+m.chat[0];cb.className='cbadge cbkup';}
+  document.getElementById('mDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('oStyle').textContent=c.oStyle;
+  document.getElementById('oQ').textContent='"'+c.oQ+'"';
+  document.getElementById('oNote').textContent=c.oNote;
+  renderMetrics(k,m.tier);
+  document.getElementById('wFrame').textContent=c.wF;
+  document.getElementById('cQ1').textContent='"'+c.cQ1+'"';
+  document.getElementById('cQ2').textContent='"'+c.cQ2+'"';
+  document.getElementById('cQ3').textContent='"'+c.cQ3+'"';
+  document.getElementById('bMbti').textContent=m.mbti;
+  document.getElementById('bQ').textContent='"'+c.bQ+'"';
+  document.getElementById('rArea').innerHTML=c.ratings.map((r,i)=>'<div class="rrow"><div class="rlbl">'+r+'</div><div class="rstr">'+[1,2,3,4,5].map(n=>'<div class="star s'+n+'" onclick="setStar('+i+','+n+')" id="sr-'+i+'-'+n+'" title="'+['Needs Work','Below Target','On Track','Good','Exceptional'][n-1]+'">'+n+'</div>').join('')+'</div></div>').join('');
+  document.getElementById('aList').innerHTML='<li class="ai"><div class="ac" onclick="chk(this)">  </div><div><div>Review metric targets for next period</div><div style="font-size:10px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace">Owner: '+m.name.split(' ')[0]+'</div></div></li><li class="ai"><div class="ac" onclick="chk(this)">  </div><div><div>'+c.defAct+'</div><div style="font-size:10px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace">Owner: '+m.name.split(' ')[0]+'</div></div></li><li class="ai"><div class="ac" onclick="chk(this)">  </div><div><div>Schedule next 1:1</div><div style="font-size:10px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace">Owner: Omar</div></div></li>';
+  ['pNotes','wNotes','cNotes','bNotes','prNotes','nxNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mNotes').value=STORE.notes[k]||'';
+  document.querySelectorAll('.mb').forEach(b=>b.classList.remove('sel'));
+  document.querySelector('.main').scrollTop=0;
+}
+
+function renderMetrics(k,tier){
+  const ms=tier===1?T1M:T2M,p=STORE.period[k]||{},y=STORE.ytd[k]||{},area=document.getElementById('metricsArea');
+  const hasUp=STORE.log.length>0;
+  const banner='<div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;padding:7px 11px;background:rgba(45,110,142,0.07);border:1px solid rgba(45,110,142,0.17);border-radius:6px;font-size:11px;font-family:\'IBM Plex Mono\',monospace;color:var(--accent2)"><span>&#128202;</span><span><strong>'+(hasUp?'Data from uploaded CSVs \u2014 '+STORE.label:'Pre-loaded \u2014 May 2026')+'</strong> &middot; Edit any value &middot; <button onclick="openModal()" style="background:none;border:none;color:var(--accent);font-size:11px;font-family:\'IBM Plex Mono\',monospace;cursor:pointer;text-decoration:underline;padding:0">Upload new</button></span></div>';
+  const grid=ms.map(m=>{const v=p[m.id];const hv=v!==null&&v!==undefined;const eb=hv&&hasUp?'<span class="extbadge">&#10003; extracted</span>':'';const bm=m.bm?'<div class="mbm bmg">'+m.bm[0].t+'</div>':'';return '<div class="mc"><div class="mst" id="mst-'+m.id+'"></div><div class="mlbl">'+m.lbl+eb+'</div><input class="minp" type="number" step="0.1" id="mi-'+m.id+'" placeholder="'+m.ph+'" value="'+(hv?v:'')+'" oninput="updSt(\''+m.id+'\','+JSON.stringify(m.bm||[])+')"><div class="munit">'+m.unit+'</div>'+bm+'</div>';}).join('');
+  area.innerHTML=banner+'<div class="mgrid mg4">'+grid+'</div>';
+  ms.forEach(m=>{const v=p[m.id];if(v!==null&&v!==undefined)updSt(m.id,m.bm||[]);});
+  if(y.csat!==undefined){
+    const sc=y.sla>=95?'var(--good)':y.sla>=90?'var(--warn)':'var(--bad)';
+    const cc=y.csat>=96?'var(--good)':y.csat>=90?'var(--warn)':'var(--bad)';
+    const tc=y.ttr<=4?'var(--good)':y.ttr<=8?'var(--warn)':'var(--bad)';
+    const net=y.solved-y.created;const nc=net>=0?'var(--good)':'var(--bad)';
+    area.innerHTML+='<div style="margin-top:11px;border:1px solid rgba(184,151,42,0.28);border-radius:6px;padding:11px 14px;background:rgba(184,151,42,0.04)">'+'<div style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-family:\'IBM Plex Mono\',monospace;margin-bottom:9px">&#128200; YTD Trend \u2014 Jan\u2013May 2026</div>'+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:9px">'+'<div><div style="font-size:9px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">CSAT YTD</div><div style="font-size:17px;font-weight:700;font-family:\'IBM Plex Mono\',monospace;color:'+cc+'">'+y.csat+'%</div></div>'+'<div><div style="font-size:9px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">SLA YTD</div><div style="font-size:17px;font-weight:700;font-family:\'IBM Plex Mono\',monospace;color:'+sc+'">'+y.sla+'%</div></div>'+'<div><div style="font-size:9px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Avg TTR</div><div style="font-size:17px;font-weight:700;font-family:\'IBM Plex Mono\',monospace;color:'+tc+'">'+y.ttr+'d</div></div>'+'<div><div style="font-size:9px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Net Queue</div><div style="font-size:17px;font-weight:700;font-family:\'IBM Plex Mono\',monospace;color:'+nc+'">'+(net>=0?'+':'')+net+'</div></div>'+'</div>'+'<div style="font-size:11px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;margin-bottom:4px">Created: '+y.created+' &middot; Solved: '+y.solved+' &middot; Reopened: '+y.reopened+' &middot; FRT Median: '+y.frtMed+'min</div>'+'<div style="font-size:11px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;border-top:1px solid rgba(184,151,42,0.18);padding-top:7px;margin-top:5px">'+y.note+'</div>'+'</div>';
+  }
+}
+
+function updSt(id,bm){
+  const el=document.getElementById('mst-'+id),inp=document.getElementById('mi-'+id);if(!el||!inp)return;
+  const v=parseFloat(inp.value);if(isNaN(v)||!bm||!bm.length){el.style.background='var(--rule)';return;}
+  if(id==='frt'){el.style.background=v<=1?'var(--good)':v<=4?'var(--warn)':'var(--bad)';}
+  else if(id==='csat'||id==='sla'){el.style.background=v>=95?'var(--good)':v>=90?'var(--warn)':'var(--bad)';}
+  else if(id==='ttr'){el.style.background=v<=5?'var(--good)':v<=10?'var(--warn)':'var(--bad)';}
+  else{el.style.background='var(--accent2)';}
+}
+
+function pTimeH(t){if(!t||!t.trim())return null;const p=t.trim().split(':');if(p.length===3){const m=parseInt(p[0])*60+parseInt(p[1])+parseFloat(p[2])/60;return isNaN(m)?null:parseFloat((m/60).toFixed(2));}return null;}
+
+function detectType(headers){
+  const h=headers.map(x=>(x||'').toLowerCase()).join('|');
+  if(h.includes('first reply time (min)'))return 'frt_ticket';
+  if(h.includes('engagements agent')&&h.includes('first reply time for email'))return 'eff_summary';
+  if(h.includes('ticket id')&&h.includes('ticket solved - date')&&h.includes('ticket created - date'))return 'ticket_solved';
+  if(h.includes('ticket id')&&h.includes('ticket created - date')&&!h.includes('solved')&&!h.includes('unsolved')&&!h.includes('reopened'))return 'ticket_created';
+  if(h.includes('ticket id')&&h.includes('reopened tickets'))return 'ticket_reopened';
+  if(h.includes('good satisfaction'))return 'csat_good';
+  if(h.includes('bad satisfaction'))return 'csat_bad';
+  if(h.includes('sla metric')&&h.includes('breached sla tickets'))return 'sla_rate';
+  if(h.includes('ticket id')&&h.includes('ticket status')&&h.includes('sla status'))return 'backline';
+  return 'unknown';
+}
+
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+
+function handleFiles(files){
+  const ur=new Set();
+  Array.from(files).forEach(f=>{
+    Papa.parse(f,{header:true,skipEmptyLines:true,complete:r=>{
+      const rows=r.data,headers=r.meta.fields||[];
+      const type=detectType(headers);
+      const u=processCSV(f.name,type,rows);
+      u.forEach(n=>ur.add(n));
+      addLog(f.name,type,rows.length);
+      if(curA){renderMetrics(curA,AM[curA].tier);document.getElementById('mNotes').value=STORE.notes[curA]||'';}
+      showUnrec([...ur]);
+    }});
+  });
+  const fi=document.getElementById('fIn');if(fi)fi.value='';
+}
+
+function processCSV(fname,type,rows){
+  const ur=new Set();
+  if(type==='frt_ticket'){
+    const by={};
+    rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}const v=parseFloat(r['First reply time (min)']||'');if(!isNaN(v)){if(!by[k])by[k]=[];by[k].push(v);}});
+    Object.entries(by).forEach(([k,vals])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].frt=parseFloat((vals.reduce((s,v)=>s+v,0)/vals.length/60).toFixed(2));});
+  }else if(type==='eff_summary'){
+    rows.forEach(r=>{const raw=r['Engagements Agent']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}const frt=pTimeH(r['Engagements Avg. first reply time for email']||'');if(!STORE.period[k])STORE.period[k]={};if(frt!==null)STORE.period[k].frt=frt;});
+  }else if(type==='ticket_solved'){
+    const by={},tr={};
+    rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}by[k]=(by[k]||0)+1;const cd=(r['Ticket created - Date']||'').trim(),sd=(r['Ticket solved - Date']||'').trim();if(cd&&sd&&sd!==' '){try{const t=Math.round((new Date(sd)-new Date(cd))/86400000);if(!tr[k])tr[k]=[];tr[k].push(t);}catch(e){}}});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].resolved=v;});
+    Object.entries(tr).forEach(([k,vals])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].ttr=parseFloat((vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1));});
+  }else if(type==='ticket_created'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}by[k]=(by[k]||0)+1;});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].assigned=v;});
+  }else if(type==='ticket_reopened'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}if(parseFloat(r['Reopened tickets']||'0')>0)by[k]=(by[k]||0)+1;});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].reopened=v;});
+  }else if(type==='csat_good'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}by[k]=(by[k]||0)+1;});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k]._cg=v;const b=STORE.period[k]._cb||0;STORE.period[k].csat=v+b>0?parseFloat((v/(v+b)*100).toFixed(1)):null;});
+  }else if(type==='csat_bad'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}by[k]=(by[k]||0)+1;});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k]._cb=v;const g=STORE.period[k]._cg||0;STORE.period[k].csat=g+v>0?parseFloat((g/(g+v)*100).toFixed(1)):null;});
+  }else if(type==='sla_rate'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee name']||r['Assignee']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}if(!by[k])by[k]={t:0,b:0,fb:0};by[k].t++;const b=parseFloat(r['Breached SLA tickets']||'0');if(b>0){by[k].b++;if((r['SLA metric']||'').toLowerCase().includes('first reply'))by[k].fb++;}});
+    Object.entries(by).forEach(([k,d])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].sla=d.t>0?parseFloat(((d.t-d.b)/d.t*100).toFixed(1)):null;STORE.period[k].frtbreach=d.fb;});
+  }else if(type==='backline'){
+    const by={};rows.forEach(r=>{const raw=r['Assignee']||r['Assignee name']||'';const k=rk(raw);if(!k){if(raw)ur.add(raw);return;}const s=(r['Ticket status']||'').trim();if(s!=='Solved'&&s!=='Closed')by[k]=(by[k]||0)+1;});
+    Object.entries(by).forEach(([k,v])=>{if(!STORE.period[k])STORE.period[k]={};STORE.period[k].escalated=v;});
+  }
+  return ur;
+}
+
+function addLog(name,type,rows){STORE.log.unshift({name,type,rows,date:new Date().toISOString().slice(0,10)});STORE.label='Uploaded data';document.getElementById('sbUpBtn').classList.add('has-data');renderLog();}
+
+function renderLog(){
+  const el=document.getElementById('logArea');if(!STORE.log.length){el.innerHTML='<div style="color:var(--text-dim);font-size:11px;font-family:\'IBM Plex Mono\',monospace;padding:7px 0">No files uploaded yet.</div>';return;}
+  el.innerHTML=STORE.log.slice(0,10).map(l=>'<div class="li"><div><div style="font-weight:600;font-size:12px">'+l.name+'</div><div style="font-size:10px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace;margin-top:2px">'+l.rows+' rows &middot; '+l.date+' &middot; '+l.type+'</div></div><span style="color:var(--good);font-size:15px">&#10003;</span></div>').join('');
+}
+
+function showUnrec(names){
+  const b=document.getElementById('unrecBanner'),n=document.getElementById('unrecNames');
+  if(!names.length){b.style.display='none';return;}
+  b.style.display='block';
+  n.innerHTML=names.map(nm=>'<span class="uname" onclick="quickAssign(\''+nm.replace(/'/g,"\\'")+'\')" title="Click to assign">'+nm+' &#10145; assign</span>').join('');
+}
+
+function quickAssign(csvName){
+  const agent=prompt('Assign "'+csvName+'" to which agent?\n(lucy, sebastian, jonathan, mariana, santiago, obed, andres, mary, laura)');
+  if(agent&&AM[agent.trim().toLowerCase()]){STORE.aliases[csvName.trim().toLowerCase()]=agent.trim().toLowerCase();renderAliasTable();alert('Saved: "'+csvName+'" \u2192 '+agent.trim().toLowerCase());}
+  else if(agent){alert('Not found. Use: lucy, sebastian, jonathan, mariana, santiago, obed, andres, mary, laura');}
+}
+
+function renderAliasTable(){
+  const pairs=Object.entries(STORE.aliases),tb=document.getElementById('aliasBody');
+  if(!pairs.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--text-dim);font-size:11px;padding:7px 9px">No custom aliases yet.</td></tr>';return;}
+  tb.innerHTML=pairs.map(([csv,k])=>'<tr><td>'+csv+'</td><td>'+(AM[k]?AM[k].name:k)+'</td><td><button onclick="removeAlias(\''+csv.replace(/'/g,"\\'")+'\')" style="background:none;border:none;color:var(--bad);cursor:pointer;font-size:11px;font-family:\'IBM Plex Mono\',monospace">remove</button></td></tr>').join('');
+}
+
+function addAlias(){const csv=document.getElementById('aNameIn').value.trim(),k=document.getElementById('aAgSel').value;if(!csv||!k){alert('Enter a CSV name and select an agent.');return;}STORE.aliases[csv.toLowerCase()]=k;document.getElementById('aNameIn').value='';document.getElementById('aAgSel').value='';renderAliasTable();}
+function removeAlias(csv){delete STORE.aliases[csv.toLowerCase()];renderAliasTable();}
+
+function openModal(tab){document.getElementById('modal').classList.remove('hid');renderAliasTable();renderLog();if(tab==='guide')document.getElementById('guideSection').scrollIntoView({behavior:'smooth',block:'start'});}
+function closeModal(){document.getElementById('modal').classList.add('hid');}
+
+function toggleSec(hdr){const sb=hdr.nextElementSibling,tog=hdr.querySelector('.stog');if(!sb)return;sb.classList.toggle('col');if(tog)tog.classList.toggle('open');}
+function chk(el){el.classList.toggle('chk');el.textContent=el.classList.contains('chk')?'\u2713':'  ';}
+function setMood(n){document.querySelectorAll('.mb').forEach(b=>b.classList.remove('sel'));document.querySelector('.mb[data-mood="'+n+'"]').classList.add('sel');}
+function setStar(i,v){for(let n=1;n<=5;n++){const el=document.getElementById('sr-'+i+'-'+n);if(!el)continue;el.classList.remove('active','s1','s2','s3','s4','s5');if(n<=v)el.classList.add('active','s'+n);}}
+function addAction(){const inp=document.getElementById('aInp'),own=document.getElementById('aOwn').value;if(!inp.value.trim())return;const li=document.createElement('li');li.className='ai';li.innerHTML='<div class="ac" onclick="chk(this)">  </div><div><div>'+inp.value+'</div><div style="font-size:10px;color:var(--text-dim);font-family:\'IBM Plex Mono\',monospace">Owner: '+own+'</div></div>';document.getElementById('aList').appendChild(li);inp.value='';}
+function clearForm(){if(!confirm('Clear all entered data? Seed metrics will be restored.'))return;if(curA)loadAgent(curA);}
+function copyNotes(){
+  const agent=curA?AM[curA].name:'Agent',date=document.getElementById('mDate').value;
+  let t='1:1 MEETING NOTES\n'+agent+' \u00d7 Omar Salcedo\n'+date+'\n\n';
+  [['PULSE CHECK','pNotes'],['METRICS','mNotes'],['WINS','wNotes'],['COACHING','cNotes'],['BLOCKERS','bNotes'],['NEXT MEETING','nxNotes']].forEach(([l,id])=>{const v=document.getElementById(id).value.trim();if(v)t+='--- '+l+' ---\n'+v+'\n\n';});
+  const acts=Array.from(document.querySelectorAll('#aList .ai > div > div:first-child')).map(el=>'\u2022 '+el.textContent);
+  if(acts.length)t+='--- ACTION ITEMS ---\n'+acts.join('\n')+'\n';
+  navigator.clipboard.writeText(t).then(()=>alert('Notes copied!')).catch(()=>alert('Copy failed \u2014 select and copy manually.'));
+}
+window.addEventListener('DOMContentLoaded',()=>{document.getElementById('mDate').value=new Date().toISOString().slice(0,10);});
+
+// ── THEME ───────────────────────────────────────
+const THEME_KEY = 'recurly_oneonone_theme';
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeToggleBtn');
+  if(btn) btn.innerHTML = theme==='dark' ? '&#9789; Dark mode' : '&#9788; Light mode';
+}
+function toggleTheme(){
+  const next = document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  applyTheme(next);
+}
+window.addEventListener('message', (e)=>{
+  if(e.data && e.data.type==='suite-theme' && (e.data.theme==='light'||e.data.theme==='dark')){
+    try{ localStorage.setItem(THEME_KEY, e.data.theme); }catch(err){}
+    applyTheme(e.data.theme);
+  }
+});
+(function initTheme(){
+  let theme='light'; // this tool's own default look is the "paper" theme
+  try{ theme = localStorage.getItem(THEME_KEY) || 'light'; }catch(e){}
+  applyTheme(theme);
+})();
+
+</script>
+</body>
+</html>

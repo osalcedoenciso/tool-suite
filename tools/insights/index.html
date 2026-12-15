@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Insights — Omar Salcedo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="insights_styles.css">
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-title">Team Insights</div>
+      <div class="sb-logo-sub">Cross-tool findings, no single score</div>
+    </div>
+    <button class="sb-item active" data-page="upload" onclick="goPage('upload')"><span class="ico">&#8593;</span> Upload Backups</button>
+    <button class="sb-item" data-page="badges" onclick="goPage('badges')"><span class="ico">&#127894;</span> Agent Badges</button>
+    <button class="sb-item" data-page="quality" onclick="goPage('quality')"><span class="ico">&#9878;</span> Quality &amp; SLA</button>
+    <button class="sb-item" data-page="activity" onclick="goPage('activity')"><span class="ico">&#128200;</span> Activity Volume</button>
+    <button class="sb-item" data-page="attendance" onclick="goPage('attendance')"><span class="ico">&#9201;</span> Attendance</button>
+    <button class="sb-item" data-page="trends" onclick="goPage('trends')"><span class="ico">&#128201;</span> Team Trends</button>
+    <button class="sb-item" data-page="concerns" onclick="goPage('concerns')"><span class="ico">&#9888;</span> Concerns &amp; Gaps</button>
+    <div class="sb-footer">
+      <div class="sb-badge"><span class="sb-dot" id="dataDot"></span><span id="dataStatus">No backups loaded</span></div>
+      <button class="sb-mini-btn" id="themeToggleBtn" onclick="toggleTheme()">&#9788; Light mode</button>
+      <button class="sb-mini-btn danger" onclick="resetAllData()">&#8635; Clear all backups</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="page active" id="page-upload">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Upload Tool Backups</div>
+          <div class="page-sub">Drop the JSON backup exported from each tool's sidebar — auto-detected, any combination, any order.</div>
+        </div>
+      </div>
+      <div class="box mb20">
+        Insights is rule-based, not AI-generated: everything below is computed from thresholds and
+        comparisons against team averages, not a fresh read of your data by a model. It recomputes
+        automatically whenever you upload a newer backup.
+      </div>
+      <div class="upzone" id="dropZone"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="dropHandler(event)"
+           onclick="document.getElementById('browseIn').click()">
+        <div class="upzico">&#128193;</div>
+        <p>Drag &amp; drop backup .json files here</p>
+        <span>Team Metrics, Agent Activity, Status Timeline, Team Trends — all auto-detected</span>
+        <div style="margin-top:16px"><button class="up-btn" onclick="event.stopPropagation();document.getElementById('browseIn').click()">Browse Files</button></div>
+      </div>
+      <input type="file" id="browseIn" accept=".json" multiple style="display:none" onchange="handleFiles(this.files)">
+
+      <div class="g g4 mb20" style="margin-top:20px" id="sourceStatusGrid"></div>
+    </div>
+
+    <div class="page" id="page-badges"><div id="badgesBody"></div></div>
+    <div class="page" id="page-quality"><div id="qualityBody"></div></div>
+    <div class="page" id="page-activity"><div id="activityBody"></div></div>
+    <div class="page" id="page-attendance"><div id="attendanceBody"></div></div>
+    <div class="page" id="page-trends"><div id="trendsBody"></div></div>
+    <div class="page" id="page-concerns"><div id="concernsBody"></div></div>
+
+  </div>
+</div>
+<script src="insights_app.js"></script>
+</body>
+</html>

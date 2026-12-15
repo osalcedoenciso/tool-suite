@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Team Dashboard — Omar Salcedo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg:#0D0D0B; --s1:#161511; --s2:#1E1C17; --s3:#28251D;
+  --border:#32312D; --border2:#4A4840;
+  --green:#5DC32E; --green2:rgba(93,195,46,0.13);
+  --yellow:#FFD706; --yellow2:rgba(255,215,6,0.13);
+  --red:#FF5126; --red2:rgba(255,81,38,0.13);
+  --blue:#008CFF; --blue2:rgba(0,140,255,0.13);
+  --purple:#2DCECE;
+  --text:#FCFBF7; --dim:#A6A296; --dim2:#807D75;
+}
+:root[data-theme="light"] {
+  --bg:#FCFBF7; --s1:#FFFFFF; --s2:#F2F1EA; --s3:#E9E5D8;
+  --border:#DDD9CB; --border2:#C7C2B0;
+  --green:#3E8F22; --green2:rgba(62,143,34,0.10);
+  --yellow:#A6790A; --yellow2:rgba(166,121,10,0.10);
+  --red:#D63F17; --red2:rgba(214,63,23,0.10);
+  --blue:#0067BE; --blue2:rgba(0,103,190,0.10);
+  --purple:#178080;
+  --text:#0D0D0B; --dim:#5B584F; --dim2:#807D75;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Figtree',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .15s,color .15s;}
+.shell{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);}
+.sb-logo-title{font-size:14px;font-weight:800;letter-spacing:-0.2px;color:var(--yellow);font-family:'Figtree',sans-serif;}
+.sb-logo-sub{font-size:11px;color:var(--dim2);margin-top:3px;font-family:'Figtree',sans-serif;}
+.sb-section{padding:12px 16px 5px;font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--dim2);font-family:'Figtree',sans-serif;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 16px;cursor:pointer;border:none;background:transparent;color:var(--dim);width:100%;text-align:left;font-family:'Figtree',sans-serif;font-size:13px;font-weight:500;transition:all 0.15s;border-left:2px solid transparent;}
+.sb-item:hover{color:var(--text);background:var(--s2);}
+.sb-item.active{color:var(--text);background:var(--s2);border-left-color:var(--green);}
+.sb-av{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;font-family:'Figtree',sans-serif;letter-spacing:-0.5px;}
+.sb-div{height:1px;background:var(--border);margin:6px 16px;}
+.sb-upload{margin:10px 16px;padding:8px 12px;border-radius:7px;background:var(--green2);border:1px solid rgba(93,195,46,0.25);color:var(--green);font-size:12px;font-weight:600;cursor:pointer;font-family:'Figtree',sans-serif;display:flex;align-items:center;gap:7px;transition:all 0.15s;}
+.sb-upload:hover{background:rgba(93,195,46,0.2);}
+.sb-footer{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);}
+
+/* MAIN */
+.main{flex:1;min-width:0;overflow-x:hidden;}
+.page{display:none;padding:24px 28px;}
+.page.active{display:block;}
+
+/* PAGE HEADER */
+.page-title{font-size:21px;font-weight:800;letter-spacing:-0.3px;margin-bottom:4px;}
+.page-sub{font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif;}
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+
+/* AGENT HEADER */
+.ag-hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.ag-av{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;font-family:'Figtree',sans-serif;}
+.ag-name{font-size:19px;font-weight:800;}
+.ag-meta{font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
+.mbti-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-family:'Figtree',sans-serif;font-weight:600;background:var(--s3);color:var(--dim);}
+
+/* GRID */
+.g{display:grid;gap:12px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:repeat(2,1fr);}
+.g12{grid-template-columns:1fr 2fr;}
+.g21{grid-template-columns:2fr 1fr;}
+.g13{grid-template-columns:1fr 3fr;}
+.span2{grid-column:span 2;}
+.span3{grid-column:span 3;}
+.span4{grid-column:span 4;}
+.mb12{margin-bottom:12px;}
+.mb20{margin-bottom:20px;}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color 0.2s;}
+.card:hover{border-color:var(--border2);}
+.card-lbl{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:12px;}
+.card-h{font-size:13px;font-weight:700;margin-bottom:12px;}
+
+/* KPI */
+.kpi-val{font-size:26px;font-weight:800;line-height:1;letter-spacing:-0.5px;}
+.kpi-sub{font-size:11px;color:var(--dim);margin-top:4px;font-family:'Figtree',sans-serif;}
+.kpi-trend{font-size:11px;font-family:'Figtree',sans-serif;margin-top:4px;display:flex;align-items:center;gap:4px;}
+.tg{color:var(--green);}.tb{color:var(--red);}.tf{color:var(--dim);}
+
+.green{color:var(--green);}.yellow{color:var(--yellow);}.red{color:var(--red);}.blue{color:var(--blue);}.dim{color:var(--dim);}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:7px 9px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap;}
+.tbl td{padding:8px 9px;border-bottom:1px solid rgba(50,49,45,0.5);font-family:'Figtree',sans-serif;font-size:11px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover td{background:var(--s2);}
+.tbl-wrap{overflow-x:auto;max-height:300px;overflow-y:auto;scrollbar-width:thin;}
+.tbl-wrap::-webkit-scrollbar{width:3px;height:3px;}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* INSIGHT */
+.ins{border-radius:8px;padding:10px 13px;display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;font-size:12px;line-height:1.6;}
+.ins.pos{background:var(--green2);border-left:3px solid var(--green);}
+.ins.warn{background:var(--yellow2);border-left:3px solid var(--yellow);}
+.ins.neg{background:var(--red2);border-left:3px solid var(--red);}
+.ins.info{background:var(--blue2);border-left:3px solid var(--blue);}
+.ins-ico{font-size:13px;flex-shrink:0;margin-top:1px;}
+
+/* SLA BAR */
+.sla-track{height:5px;background:var(--s3);border-radius:3px;overflow:hidden;margin:6px 0 4px;}
+.sla-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+.sla-lbls{display:flex;justify-content:space-between;font-size:9px;font-family:'Figtree',sans-serif;color:var(--dim);}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Figtree',sans-serif;letter-spacing:0.5px;}
+.bg{background:var(--green2);color:var(--green);}
+.by{background:var(--yellow2);color:var(--yellow);}
+.br{background:var(--red2);color:var(--red);}
+.bb{background:var(--blue2);color:var(--blue);}
+.bd{background:var(--s3);color:var(--dim);}
+
+/* BREACH ALERT */
+.breach-box{background:rgba(255,81,38,0.08);border:1px solid rgba(255,81,38,0.3);border-radius:8px;padding:9px 13px;font-size:12px;font-family:'Figtree',sans-serif;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+
+/* SECTION LABEL */
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:10px;}
+
+/* UPLOAD ZONE */
+.upzone{border:2px dashed var(--border2);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--s1);}
+.upzone:hover,.upzone.drag{border-color:var(--green);background:var(--green2);}
+.upzone p{font-size:14px;font-weight:600;margin-bottom:4px;}
+.upzone span{font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif;}
+
+/* LOG */
+.log-item{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(--s2);border-radius:7px;margin-bottom:7px;}
+.log-name{font-weight:600;font-size:13px;}
+.log-meta{font-size:10px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:2px;}
+
+/* GUIDE TABLE */
+.guide-row{display:grid;grid-template-columns:2.5fr 1fr 2fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;align-items:center;}
+.guide-row:last-child{border-bottom:none;}
+.guide-hdr{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;}
+
+/* UPLOAD BTN */
+.up-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;background:var(--green);color:#0D0D0B;font-family:'Figtree',sans-serif;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all 0.15s;}
+.up-btn:hover{background:#1fb890;}
+
+/* BACKLINE */
+.bl-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--s2);border-radius:8px;margin-bottom:14px;border:1px solid var(--border2);}
+.bl-icon{font-size:18px;}
+.bl-title{font-size:13px;font-weight:700;}
+.bl-sub{font-size:10px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:2px;}
+.bl-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
+.bl-kpi{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;}
+.bl-kpi-val{font-size:22px;font-weight:800;line-height:1;}
+.bl-kpi-lbl{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:5px;}
+.age-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;}
+.age-bucket{border-radius:7px;padding:10px;text-align:center;}
+.age-bucket .val{font-size:18px;font-weight:800;}
+.age-bucket .lbl{font-size:9px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:3px;}
+.priority-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.pri-chip{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;font-family:'Figtree',sans-serif;}
+.ticket-age-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(50,49,45,0.5);font-size:11px;}
+.ticket-age-row:last-child{border-bottom:none;}
+.age-pill{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;font-family:'Figtree',sans-serif;}
+
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:repeat(2,1fr);}.g12,.g21,.g13{grid-template-columns:1fr;}.bl-kpi-row{grid-template-columns:repeat(3,1fr);}. age-bar{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.sidebar{width:52px;}.sb-item span,.sb-logo-sub,.sb-logo-title,.sb-section{display:none;}.sb-item{padding:9px;justify-content:center;}.g4,.g3,.g2{grid-template-columns:1fr;}.page{padding:14px;}.bl-kpi-row{grid-template-columns:repeat(2,1fr);}.age-bar{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-title">Team Metrics</div>
+    <div class="sb-logo-sub">Support · Omar Salcedo</div>
+  </div>
+  <div class="sb-section">Navigation</div>
+  <button class="sb-item active" onclick="nav('overview',this)">
+    <div class="sb-av" style="background:rgba(93,195,46,0.15);color:var(--green)">⊞</div><span>Overview</span>
+  </button>
+  <div class="sb-section">Tier 1</div>
+  <button class="sb-item" onclick="nav('lucy',this)"><div class="sb-av" style="background:rgba(0,140,255,0.15);color:#008CFF">LP</div><span>Lucy Padilla</span></button>
+  <button class="sb-item" onclick="nav('sebastian',this)"><div class="sb-av" style="background:rgba(255,215,6,0.15);color:#FFD706">SS</div><span>Sebastian S.</span></button>
+  <button class="sb-item" onclick="nav('jonathan',this)"><div class="sb-av" style="background:rgba(209,207,196,0.15);color:#D1CFC4">JR</div><span>Jonathan R.</span></button>
+  <button class="sb-item" onclick="nav('mariana',this)"><div class="sb-av" style="background:rgba(128,125,117,0.15);color:#807D75">MD</div><span>Mariana D.</span></button>
+  <button class="sb-item" onclick="nav('santiago',this)"><div class="sb-av" style="background:rgba(150,200,255,0.15);color:#96C8FF">SY</div><span>Santiago Y.</span></button>
+  <button class="sb-item" onclick="nav('obed',this)"><div class="sb-av" style="background:rgba(255,193,11,0.15);color:#FFC10B">OT</div><span>Obed Tejada</span></button>
+  <button class="sb-item" onclick="nav('andres',this)"><div class="sb-av" style="background:rgba(0,103,190,0.15);color:#0067BE">AM</div><span>Andres M.</span></button>
+  <div class="sb-div"></div>
+  <div class="sb-section">Tier 2</div>
+  <button class="sb-item" onclick="nav('mary',this)"><div class="sb-av" style="background:rgba(45,206,206,0.15);color:#2DCECE">MH</div><span>Mary H.</span></button>
+  <button class="sb-item" onclick="nav('laura',this)"><div class="sb-av" style="background:rgba(93,195,46,0.15);color:#5DC32E">LP2</div><span>Laura Posada</span></button>
+  <div class="sb-div"></div>
+  <button class="sb-item" onclick="nav('upload',this)"><div class="sb-av" style="background:var(--s3);color:var(--dim)">↑</div><span>Upload Data</span></button>
+  <div class="sb-footer">
+    <input type="file" id="quickUp" accept=".csv" multiple style="display:none" onchange="handleFiles(this.files)">
+    <button class="sb-upload" id="themeToggleBtn" onclick="toggleTheme()" style="margin-bottom:8px;background:var(--s2);border-color:var(--border2);color:var(--dim);">
+      &#9788; Light mode
+    </button>
+    <button class="sb-upload" onclick="document.getElementById('quickUp').click()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Upload CSV</span>
+    </button>
+    <button class="sb-upload" onclick="exportBackup()" style="margin-top:8px;background:var(--s2);border-color:var(--border2);color:var(--dim);">&#11015; Export JSON backup</button>
+    <button class="sb-upload" onclick="document.getElementById('restoreIn').click()" style="margin-top:8px;background:var(--s2);border-color:var(--border2);color:var(--dim);">&#11014; Restore from backup</button>
+    <input type="file" id="restoreIn" accept=".json" style="display:none" onchange="importBackup(this.files[0])">
+    <button class="sb-upload" onclick="resetAllData()" style="margin-top:8px;background:var(--s2);border-color:var(--border2);color:var(--red);">&#8635; Reset all data</button>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div class="page active" id="pg-overview">
+  <div class="page-hdr">
+    <div><div class="page-title">Team Overview</div><div class="page-sub" id="ovPeriod">YTD 2026 · Jan–May · Seed data loaded</div></div>
+    <button class="up-btn" onclick="document.getElementById('quickUp').click()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload CSV
+    </button>
+  </div>
+  <div id="ovBreachBanner"></div>
+  <div class="sec-lbl mb12">Volume & Quality — YTD 2026</div>
+  <div class="card mb20">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Agent</th><th>Tier</th><th>Created</th><th>Solved</th><th>Net</th><th>Unsolved</th><th>Reopened</th><th>CSAT</th><th>SLA%</th><th>Avg TTR</th><th>Median FRT</th></tr></thead>
+        <tbody id="ovSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sec-lbl mb12">Monthly Volume — Tickets Created</div>
+  <div class="card mb20" style="overflow-x:auto">
+    <table class="tbl" id="ovMonthlyTable"><thead></thead><tbody></tbody></table>
+  </div>
+  <div class="sec-lbl mb12">FRT Trend (avg minutes/month)</div>
+  <div class="card mb20">
+    <div style="position:relative;height:260px"><canvas id="ovFrtChart"></canvas></div>
+    <div id="ovLegend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;font-family:'Figtree',sans-serif;"></div>
+  </div>
+  <div class="sec-lbl mb12">SLA Achievement — YTD</div>
+  <div class="g g3 mb20" id="ovSlaCards"></div>
+</div>
+
+<!-- ══ AGENT PAGES — injected by JS ══ -->
+<div id="agentPages"></div>
+
+<!-- ══ UPLOAD ══ -->
+<div class="page" id="pg-upload">
+  <div class="page-hdr"><div><div class="page-title">Upload & Manage</div><div class="page-sub">Drop weekly Zendesk exports — auto-detected · names extracted automatically</div></div></div>
+
+  <!-- Upload zone + history row -->
+  <div class="g g2 mb20">
+    <div>
+      <div class="sec-lbl mb12">Upload Files</div>
+      <div class="upzone" id="dropZone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropHandler(event)">
+        <div style="font-size:28px;margin-bottom:10px">📂</div>
+        <p>Drag & drop CSV files here</p>
+        <span>All report types auto-detected · drop multiple at once</span>
+        <div style="margin-top:14px">
+          <button onclick="event.stopPropagation();document.getElementById('browseIn').click()" class="up-btn" style="font-size:12px;padding:8px 14px;">Browse Files</button>
+        </div>
+      </div>
+      <input type="file" id="browseIn" accept=".csv" multiple style="display:none" onchange="handleFiles(this.files)">
+
+      <!-- Unrecognized names banner -->
+      <div id="unrecBanner" style="display:none;margin-top:12px;background:rgba(255,81,38,0.07);border:1px solid rgba(255,81,38,0.25);border-radius:8px;padding:10px 14px;font-size:12px;">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px">⚠ Unrecognized names in last upload — click to assign:</div>
+        <div id="unrecNames" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-lbl mb12">Upload History</div>
+      <div id="uploadLog"><div style="color:var(--dim);text-align:center;padding:24px;font-family:'Figtree',sans-serif;font-size:11px">No uploads yet this session</div></div>
+      <div id="resetArea" style="display:none;margin-top:10px">
+        <button onclick="resetData()" style="width:100%;padding:9px;border-radius:7px;background:var(--s2);border:1px solid var(--border);color:var(--dim);font-family:'Figtree',sans-serif;font-size:12px;cursor:pointer;">↺ Reset All Uploaded Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name Alias Manager -->
+  <div class="sec-lbl mb12">Name Alias Manager</div>
+  <div class="card mb20" style="padding:16px">
+    <div style="font-size:12px;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:12px">Map CSV name variations to agent keys. Built-in names are shown below. Add custom aliases when Zendesk exports use different spellings. Aliases persist for this session.</div>
+
+    <!-- Built-in aliases (read-only reference) -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:8px">Built-in Name Map (always active)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px" id="builtInAliases"></div>
+    </div>
+
+    <!-- Custom aliases table -->
+    <div style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:8px">Custom Aliases (this session)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px">
+      <thead><tr>
+        <th style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif">CSV Name (as it appears in file)</th>
+        <th style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif">Maps to Agent</th>
+        <th style="width:60px;border-bottom:1px solid var(--border)"></th>
+      </tr></thead>
+      <tbody id="aliasTableBody"></tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:center">
+      <input type="text" id="aliasNameInput" placeholder="CSV name e.g. 'L. Padilla'" style="padding:7px 10px;border:1px solid var(--border2);border-radius:6px;background:var(--s2);color:var(--text);font-family:'Figtree',sans-serif;font-size:12px;outline:none">
+      <select id="aliasAgentSelect" style="padding:7px 10px;border:1px solid var(--border2);border-radius:6px;background:var(--s2);color:var(--text);font-family:'Figtree',sans-serif;font-size:12px;outline:none">
+        <option value="">— Select agent key —</option>
+        <option value="lucy">lucy (Lucy Padilla)</option>
+        <option value="sebastian">sebastian (Sebastian Sanchez)</option>
+        <option value="jonathan">jonathan (Jonathan Rondon)</option>
+        <option value="mariana">mariana (Mariana De Sousa)</option>
+        <option value="santiago">santiago (Santiago Yepes)</option>
+        <option value="obed">obed (Obed Tejada)</option>
+        <option value="andres">andres (Andres Mejia)</option>
+        <option value="mary">mary (Mary Hernandez)</option>
+        <option value="laura">laura (Laura Posada)</option>
+      </select>
+      <button onclick="addAlias()" class="up-btn" style="font-size:12px;padding:7px 14px;white-space:nowrap">+ Add Alias</button>
+    </div>
+  </div>
+
+  <!-- Report Guide -->
+  <div class="sec-lbl mb12">Report Guide — What to Export from Zendesk</div>
+  <div class="card mb20" style="padding:16px">
+    <div style="font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:14px">All reports must include the <strong style="color:var(--text)">Assignee name</strong> column. Export from Zendesk Explore then upload here. The tool extracts data by matching each row's assignee to an agent key.</div>
+
+    <!-- T1 + T2 reports -->
+    <div style="font-size:11px;font-weight:700;color:var(--green);font-family:'Figtree',sans-serif;margin-bottom:8px;letter-spacing:1px">── TIER 1 + TIER 2 (all agents)</div>
+    <div style="overflow-x:auto;margin-bottom:18px">
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Report Name</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Source in Zendesk</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Metrics extracted</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Key columns needed</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bb">Efficiency — First Reply Time Median</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Efficiency</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">FRT per agent (monthly trend + YTD median)</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, First reply time (min), Ticket created - Date</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bb">Tickets Created</span> drill-down</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Tickets</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Volume per agent per month</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, Ticket created - Date</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bg">Tickets Solved</span> drill-down</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Tickets</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Resolved count + Avg TTR (created→solved)</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, Ticket created - Date, Ticket solved - Date</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge by">Tickets Unsolved</span> drill-down</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Tickets</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Open queue per agent</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge by">Tickets Reopened</span> drill-down</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Tickets</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Reopen count per agent</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, Reopened tickets</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bg">Satisfaction — Good tickets</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Satisfaction</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">CSAT good count → CSAT %</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, Good satisfaction</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge br">Satisfaction — Bad tickets</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → Satisfaction</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">CSAT bad count → CSAT %</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, Bad satisfaction</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bb">SLA Achievement Rate</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Explore → SLAs</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">SLA % + breach type breakdown</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Assignee name, SLA metric, Breached SLA tickets</td></tr>
+          <tr><td style="padding:8px 10px;font-family:'Figtree',sans-serif"><span class="badge br">SLA Active tickets</span></td><td style="padding:8px 10px;color:var(--dim)">Explore → SLAs</td><td style="padding:8px 10px;color:var(--dim)">Live breach alerts shown in agent pages</td><td style="padding:8px 10px;color:var(--dim)">Assignee name, SLA policy ticket ID, SLA metric, SLA policy name</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- T2-only -->
+    <div style="font-size:11px;font-weight:700;color:var(--blue);font-family:'Figtree',sans-serif;margin-bottom:8px;letter-spacing:1px">── TIER 2 ONLY (Mary &amp; Laura)</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Report Name</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Source</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Metrics extracted</th>
+          <th class="guide-hdr" style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-family:'Figtree',sans-serif;white-space:nowrap">Key columns needed</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bd">Backline — On Hold</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Zendesk views</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Hold queue count, age, EE escalation status</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Ticket ID, Assignee, Ticket status, Ticket created, Ticket priority, Tags</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bd">Backline — Open</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Zendesk views</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Open queue count + age buckets</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Ticket ID, Assignee, Ticket status, Ticket created, Ticket priority</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bd">Backline — Pending</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Zendesk views</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Pending queue count</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Ticket ID, Assignee, Ticket status, Ticket created</td></tr>
+          <tr><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif"><span class="badge bd">Backline — In Progress</span></td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Zendesk views</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Active queue + priority breakdown + oldest tickets list</td><td style="padding:8px 10px;border-bottom:1px solid rgba(50,49,45,0.4);color:var(--dim)">Ticket ID, Assignee, Ticket status, Ticket created, Ticket priority</td></tr>
+          <tr><td style="padding:8px 10px;font-family:'Figtree',sans-serif"><span class="badge bd">Backline — Solved</span></td><td style="padding:8px 10px;color:var(--dim)">Zendesk views</td><td style="padding:8px 10px;color:var(--dim)">Solved count this period</td><td style="padding:8px 10px;color:var(--dim)">Ticket ID, Assignee, Ticket status</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// AGENT CONFIG
+// ═══════════════════════════════════════
+const AGENTS = [
+  {key:'lucy',     name:'Lucy Padilla',     init:'LP',  tier:1, mbti:'ENTJ-A', color:'#008CFF', bg:'rgba(0,140,255,0.15)'},
+  {key:'sebastian',name:'Sebastian Sanchez',init:'SS',  tier:1, mbti:'INTJ-A', color:'#FFD706', bg:'rgba(255,215,6,0.15)'},
+  {key:'jonathan', name:'Jonathan Rondon',  init:'JR',  tier:1, mbti:'INTJ-T', color:'#D1CFC4', bg:'rgba(209,207,196,0.15)'},
+  {key:'mariana',  name:'Mariana De Sousa', init:'MD',  tier:1, mbti:'ISTJ-A', color:'#807D75', bg:'rgba(128,125,117,0.15)'},
+  {key:'santiago', name:'Santiago Yepes',   init:'SY',  tier:1, mbti:'INTJ-A', color:'#96C8FF', bg:'rgba(150,200,255,0.15)'},
+  {key:'obed',     name:'Obed Tejada',      init:'OT',  tier:1, mbti:'INFJ-A', color:'#FFC10B', bg:'rgba(255,193,11,0.15)'},
+  {key:'andres',   name:'Andres Mejia',     init:'AM',  tier:1, mbti:'ENTJ-A', color:'#0067BE', bg:'rgba(0,103,190,0.15)'},
+  {key:'mary',     name:'Mary Hernandez',   init:'MH',  tier:2, mbti:'ENTJ-A', color:'#2DCECE', bg:'rgba(45,206,206,0.15)'},
+  {key:'laura',    name:'Laura Posada',     init:'LP2', tier:2, mbti:'ENTJ-A', color:'#5DC32E', bg:'rgba(93,195,46,0.15)'},
+];
+
+const NAME_MAP = {
+  'lucy p':'lucy','lucy padilla':'lucy',
+  'sebastian s':'sebastian','sebastian sanchez':'sebastian',
+  'jonathan r':'jonathan','jonathan rondon':'jonathan',
+  'mariana d':'mariana','mariana de sousa':'mariana',
+  'santiago yepes':'santiago',
+  'obed tejeda':'obed','obed tejada':'obed',
+  'andres mejia':'andres',
+  'mary h':'mary','mary hernandez':'mary',
+  'laura posada':'laura',
+};
+function rKey(n){ return n ? NAME_MAP[n.trim().toLowerCase()] || (DS.aliases && DS.aliases[n.trim().toLowerCase()]) || null : null; }
+
+// curPage declared here to avoid temporal dead zone
+let curPage = 'overview';
+
+// ── THEME ───────────────────────────────────────
+const THEME_KEY = 'recurly_team_metrics_theme';
+(function initThemeEarly(){
+  let theme='dark';
+  try{ theme = localStorage.getItem(THEME_KEY) || 'dark'; }catch(e){}
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeToggleBtn');
+  if(btn) btn.innerHTML = theme==='light' ? '&#9789; Dark mode' : '&#9788; Light mode';
+  if(document.readyState==='complete') render(curPage);
+}
+function toggleTheme(){
+  const next = document.documentElement.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  applyTheme(next);
+}
+window.addEventListener('message', (e)=>{
+  if(e.data && e.data.type==='suite-theme' && (e.data.theme==='light'||e.data.theme==='dark')){
+    try{ localStorage.setItem(THEME_KEY, e.data.theme); }catch(err){}
+    applyTheme(e.data.theme);
+  }
+});
+
+// ── ALIAS MANAGER ──────────────────────────────
+function renderAliasTable(){
+  const tbody = document.getElementById('aliasTableBody');
+  if(!tbody) return;
+  const pairs = Object.entries(DS.aliases);
+  if(!pairs.length){
+    tbody.innerHTML = '<tr><td colspan="3" style="padding:8px 10px;color:var(--dim);font-family:\'Figtree\',sans-serif;font-size:11px">No custom aliases yet. Add below or click an unrecognized name above.</td></tr>';
+    return;
+  }
+  const agentNames = {lucy:'Lucy Padilla',sebastian:'Sebastian Sanchez',jonathan:'Jonathan Rondon',mariana:'Mariana De Sousa',santiago:'Santiago Yepes',obed:'Obed Tejada',andres:'Andres Mejia',mary:'Mary Hernandez',laura:'Laura Posada'};
+  tbody.innerHTML = pairs.map(([csv,key])=>
+    `<tr>
+      <td style="padding:7px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif;font-size:11px">${csv}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid rgba(50,49,45,0.4);font-family:'Figtree',sans-serif;font-size:11px;color:var(--green)">${agentNames[key]||key}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid rgba(50,49,45,0.4);text-align:right"><button onclick="removeAlias('${css_esc(csv)}')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;font-family:'Figtree',sans-serif">remove</button></td>
+    </tr>`
+  ).join('');
+}
+function css_esc(s){ return s.replace(/'/g,"\\'"); }
+function addAlias(){
+  const csv = document.getElementById('aliasNameInput')?.value?.trim();
+  const key = document.getElementById('aliasAgentSelect')?.value;
+  if(!csv||!key){alert('Please enter a CSV name and select an agent.');return;}
+  if(!DS.aliases) DS.aliases = {};
+  DS.aliases[csv.toLowerCase()] = key;
+  document.getElementById('aliasNameInput').value='';
+  document.getElementById('aliasAgentSelect').value='';
+  renderAliasTable();
+}
+function removeAlias(csv){
+  delete DS.aliases[csv.toLowerCase()];
+  renderAliasTable();
+}
+function quickAssign(csvName){
+  const agent = prompt('Assign "'+csvName+'" to which agent?\n(lucy, sebastian, jonathan, mariana, santiago, obed, andres, mary, laura)');
+  const validKeys = ['lucy','sebastian','jonathan','mariana','santiago','obed','andres','mary','laura'];
+  if(agent && validKeys.includes(agent.trim().toLowerCase())){
+    if(!DS.aliases) DS.aliases={};
+    DS.aliases[csvName.trim().toLowerCase()] = agent.trim().toLowerCase();
+    renderAliasTable();
+    // Re-render current page so data picks up the new alias
+    render(curPage);
+    showUnrecBanner([]);
+    alert('Alias saved: "'+csvName+'" → '+agent.trim().toLowerCase()+'. Re-upload your files to extract data for this agent.');
+  } else if(agent){
+    alert('Invalid key. Use one of: lucy, sebastian, jonathan, mariana, santiago, obed, andres, mary, laura');
+  }
+}
+
+function renderBuiltInAliases(){
+  const el = document.getElementById('builtInAliases');
+  if(!el) return;
+  const entries = Object.entries(NAME_MAP);
+  el.innerHTML = entries.map(([csv,key])=>
+    `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;background:var(--s3);font-family:'Figtree',sans-serif;font-size:10px;color:var(--dim)"><span style="color:var(--text)">${csv}</span><span style="color:var(--dim2)">→</span><span style="color:var(--green)">${key}</span></span>`
+  ).join('');
+}
+
+function showUnrecBanner(names){
+  const banner = document.getElementById('unrecBanner');
+  const namesEl = document.getElementById('unrecNames');
+  if(!banner||!namesEl) return;
+  if(!names.length){ banner.style.display='none'; return; }
+  banner.style.display='block';
+  namesEl.innerHTML = names.map(n=>
+    `<span onclick="quickAssign('${css_esc(n)}')" title="Click to assign" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:rgba(255,81,38,0.12);font-family:'Figtree',sans-serif;font-size:11px;cursor:pointer;border:1px solid rgba(255,81,38,0.25);color:var(--red)">${n} → assign</span>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════
+// DATA STORE — seeded with YTD analysis
+// ═══════════════════════════════════════
+const DS = {
+  // monthly volume: {month: {agentKey: count}}
+  monthlyCreated: {},
+  // per-agent counts
+  counts: {},
+  // FRT monthly: {month: {agentKey: [minutes]}}
+  frtMonthly: {},
+  // CSAT: {agentKey: {good, bad}}
+  csat: {},
+  // SLA: {agentKey: {total, achieved, breached, rate, detail, active:[]}}
+  sla: {},
+  // efficiency snapshots: [{label, date, agents:{key:{frt_min, handle_min, solved}}}]
+  effSnaps: [],
+  // tickets per agent: {key: [{ticketId,createdAt,solvedAt,ttr,status,priority,channel,frt,frtRaw}]}
+  tickets: {lucy:[],sebastian:[],jonathan:[],mariana:[],santiago:[],obed:[],andres:[],mary:[],laura:[]},
+  log: [],
+  // custom name aliases {csvName: agentKey}
+  aliases: {},
+};
+
+// ── PERSISTENCE ─────────────────────────────────────────────
+const DS_KEY = 'recurly_team_metrics_v1';
+function saveDS(){ try{ localStorage.setItem(DS_KEY, JSON.stringify(DS)); }catch(e){ console.warn('Could not save DS', e); } }
+function loadDS(){
+  try{
+    const raw = localStorage.getItem(DS_KEY);
+    if(!raw) return false;
+    Object.assign(DS, JSON.parse(raw));
+    return true;
+  }catch(e){ console.warn('Could not load DS', e); return false; }
+}
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(DS, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `team_metrics_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importBackup(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      Object.assign(DS, data);
+      saveDS(); render(curPage);
+    }catch(err){ alert('Could not read backup file.'); }
+  };
+  reader.readAsText(file);
+}
+function resetAllData(){
+  if(!confirm('Reset all Team Metrics data in this browser? This cannot be undone — export a backup first if unsure.')) return;
+  DS.monthlyCreated={}; DS.counts={}; DS.frtMonthly={}; DS.csat={}; DS.sla={}; DS.effSnaps=[];
+  DS.tickets={lucy:[],sebastian:[],jonathan:[],mariana:[],santiago:[],obed:[],andres:[],mary:[],laura:[]};
+  DS.log=[]; DS.aliases={};
+  saveDS(); seedYTD(); render(curPage);
+}
+
+function seedYTD(){
+  // Monthly created volume (from analysis)
+  DS.monthlyCreated = {
+    '2026-01':{lucy:81,sebastian:85,jonathan:67,mariana:68,santiago:0,obed:0,andres:0,mary:48,laura:60},
+    '2026-02':{lucy:41,sebastian:51,jonathan:96,mariana:103,santiago:15,obed:13,andres:0,mary:43,laura:65},
+    '2026-03':{lucy:70,sebastian:66,jonathan:92,mariana:90,santiago:77,obed:54,andres:17,mary:59,laura:45},
+    '2026-04':{lucy:71,sebastian:51,jonathan:78,mariana:73,santiago:42,obed:29,andres:26,mary:44,laura:61},
+    '2026-05':{lucy:53,sebastian:48,jonathan:41,mariana:77,santiago:69,obed:36,andres:21,mary:32,laura:37},
+  };
+  // YTD counts
+  DS.counts = {
+    lucy:     {created:316, solved:315, unsolved:6,  reopened:33, ttr:3.3, frtMedian:39,  frtAvg:206},
+    sebastian:{created:301, solved:338, unsolved:6,  reopened:32, ttr:10.4,frtMedian:22,  frtAvg:236},
+    jonathan: {created:374, solved:374, unsolved:5,  reopened:32, ttr:4.4, frtMedian:23,  frtAvg:130},
+    mariana:  {created:411, solved:416, unsolved:3,  reopened:36, ttr:3.3, frtMedian:3,   frtAvg:14},
+    santiago: {created:203, solved:193, unsolved:10, reopened:22, ttr:2.2, frtMedian:7,   frtAvg:32},
+    obed:     {created:132, solved:126, unsolved:6,  reopened:13, ttr:2.4, frtMedian:2,   frtAvg:44},
+    andres:   {created:64,  solved:63,  unsolved:1,  reopened:10, ttr:2.1, frtMedian:4,   frtAvg:70},
+    mary:     {created:226, solved:203, unsolved:34, reopened:29, ttr:16.2,frtMedian:17,  frtAvg:278},
+    laura:    {created:268, solved:250, unsolved:33, reopened:59, ttr:14.6,frtMedian:15,  frtAvg:142},
+  };
+  // Note: Sebastian Jan TTR was 34.3d due to old backlog tickets; subsequent months 4-5d
+  DS.counts.sebastian.ttrNote = "Jan avg inflated (34.3d backlog); Feb–May avg ~4.4d";
+  // Monthly FRT avg (minutes)
+  DS.frtMonthly = {
+    '2026-01':{lucy:238,sebastian:308,jonathan:86,mariana:9,santiago:null,obed:null,andres:null,mary:200,laura:181},
+    '2026-02':{lucy:328,sebastian:474,jonathan:186,mariana:15,santiago:7,obed:2,andres:null,mary:122,laura:184},
+    '2026-03':{lucy:276,sebastian:136,jonathan:148,mariana:7,santiago:48,obed:67,andres:21,mary:742,laura:189},
+    '2026-04':{lucy:129,sebastian:127,jonathan:128,mariana:33,santiago:21,obed:22,andres:50,mary:50,laura:78},
+    '2026-05':{lucy:69,sebastian:164,jonathan:43,mariana:6,santiago:27,obed:44,andres:140,mary:44,laura:60},
+  };
+  // CSAT YTD
+  DS.csat = {
+    lucy:     {good:31,bad:1},
+    sebastian:{good:24,bad:2},
+    jonathan: {good:33,bad:0},
+    mariana:  {good:30,bad:1},
+    santiago: {good:33,bad:0},
+    obed:     {good:12,bad:0},
+    andres:   {good:6, bad:0},
+    mary:     {good:16,bad:2},
+    laura:    {good:26,bad:1},
+  };
+  // SLA YTD
+  DS.sla = {
+    lucy:     {total:234,achieved:193,breached:41,rate:82.5,detail:'41 First Reply Time',active:[{tid:'706026',metric:'First Reply Time',policy:'Premium'},{tid:'708318',metric:'First Reply Time',policy:'Standard'}]},
+    sebastian:{total:245,achieved:198,breached:47,rate:80.8,detail:'47 First Reply Time',active:[{tid:'719039',metric:'Pausable Update Time',policy:'Premium'}]},
+    jonathan: {total:271,achieved:259,breached:12,rate:95.6,detail:'12 First Reply Time',active:[]},
+    mariana:  {total:318,achieved:314,breached:4, rate:98.7,detail:'4 First Reply Time', active:[{tid:'720100',metric:'First Reply Time',policy:'Standard'}]},
+    santiago: {total:191,achieved:190,breached:1, rate:99.5,detail:'1 First Reply Time', active:[{tid:'720210',metric:'First Reply Time',policy:'Standard'},{tid:'720215',metric:'First Reply Time',policy:'Standard'}]},
+    obed:     {total:126,achieved:123,breached:3, rate:97.6,detail:'3 First Reply Time', active:[]},
+    andres:   {total:60, achieved:57, breached:3, rate:95.0,detail:'3 First Reply Time', active:[]},
+    mary:     {total:142,achieved:124,breached:18,rate:87.3,detail:'18 First Reply Time',active:[{tid:'707590',metric:'First Reply Time',policy:'Standard'},{tid:'709571',metric:'First Reply Time',policy:'Standard'}]},
+    laura:    {total:166,achieved:148,breached:18,rate:89.2,detail:'18 First Reply Time',active:[{tid:'720300',metric:'First Reply Time',policy:'Standard'}]},
+  };
+  // Backline queue per T2 agent (Apr 26 – May 26)
+  DS.backline = {
+    mary: {
+      period: 'Apr 26 – May 26, 2026',
+      onHold:9, open:4, pending:3, inProgress:20, solved:1,
+      totalActive:16,
+      urgentActive:3, highActive:3, normalActive:5, lowActive:5,
+      avgAge:8.1, maxAge:26, oldestTicketId:'717189',
+      ageBuckets:{over21:1, d14_21:4, d7_14:1, under7:10},
+      jiraTagCount:6, eeTagCount:6, jiraOfHold:9,
+      oldTickets:[
+        {id:'717189',status:'On-hold',age:27,priority:'NORMAL'},
+        {id:'717729',status:'On-hold',age:22,priority:'NORMAL'},
+        {id:'717865',status:'On-hold',age:21,priority:'URGENT'},
+        {id:'718058',status:'On-hold',age:20,priority:'URGENT'},
+        {id:'718221',status:'On-hold',age:19,priority:'HIGH'},
+        {id:'718626',status:'On-hold',age:14,priority:'URGENT'},
+      ]
+    },
+    laura: {
+      period: 'Apr 26 – May 26, 2026',
+      onHold:9, open:5, pending:1, inProgress:16, solved:0,
+      totalActive:15,
+      urgentActive:6, highActive:1, normalActive:7, lowActive:1,
+      avgAge:12.6, maxAge:28, oldestTicketId:'717007',
+      ageBuckets:{over21:2, d14_21:5, d7_14:2, under7:6},
+      jiraTagCount:6, eeTagCount:7, jiraOfHold:9,
+      oldTickets:[
+        {id:'717007',status:'On-hold',age:29,priority:'NORMAL'},
+        {id:'717116',status:'On-hold',age:28,priority:'URGENT'},
+        {id:'717979',status:'On-hold',age:21,priority:'NORMAL'},
+        {id:'718278',status:'On-hold',age:19,priority:'NORMAL'},
+        {id:'718270',status:'On-hold',age:19,priority:'HIGH'},
+        {id:'718327',status:'Open',   age:18,priority:'URGENT'},
+        {id:'718532',status:'Open',   age:15,priority:'NORMAL'},
+        {id:'718613',status:'On-hold',age:14,priority:'NORMAL'},
+      ]
+    }
+  };
+}
+seedYTD();
+
+// ═══════════════════════════════════════
+// CHARTS REGISTRY
+// ═══════════════════════════════════════
+const CHARTS = {};
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+function nav(key, btn){
+  curPage = key;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  const pg = document.getElementById('pg-'+key);
+  if(pg) pg.classList.add('active');
+  if(btn) btn.classList.add('active');
+  setTimeout(()=>render(key),30);
+}
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function fmtMin(m){ if(m==null||isNaN(m)) return '—'; const h=Math.floor(m/60),mn=Math.round(m%60); return h>0?`${h}h ${mn}m`:`${mn}m`; }
+function frtCls(m){ if(!m&&m!==0) return ''; if(m<=60) return 'green'; if(m<=240) return 'yellow'; return 'red'; }
+function slaCls(r){ if(!r) return 'dim'; if(r>=95) return 'green'; if(r>=90) return 'yellow'; return 'red'; }
+function csatCls(s){ if(!s&&s!==0) return 'dim'; if(s>=96) return 'green'; if(s>=90) return 'yellow'; return 'red'; }
+function netHtml(c,s){ if(!c||!s) return '<span class="dim">—</span>'; const n=s-c; return n>0?`<span class="green">+${n}▲</span>`:n<0?`<span class="red">${n}▼</span>`:'<span class="dim">0→</span>';}
+function ttrCls(t){ if(!t) return 'dim'; if(t<=4) return 'green'; if(t<=8) return 'yellow'; return 'red'; }
+
+// ═══════════════════════════════════════
+// BUILD AGENT PAGES
+// ═══════════════════════════════════════
+function buildAgentPages(){
+  const cont = document.getElementById('agentPages');
+  AGENTS.forEach(a=>{
+    const t1 = a.tier===1;
+    const d = document.createElement('div');
+    d.className='page'; d.id='pg-'+a.key;
+    d.innerHTML=`
+      <div class="ag-hdr">
+        <div class="ag-av" style="background:${a.bg};color:${a.color}">${a.init}</div>
+        <div>
+          <div class="ag-name" style="color:${a.color}">${a.name}</div>
+          <div class="ag-meta"><span class="mbti-tag">${a.mbti}</span><span>Tier ${a.tier} · ${t1?'Support Specialist':'Support Engineer'}</span></div>
+        </div>
+      </div>
+      <div id="br-${a.key}"></div>
+      <div class="sec-lbl mb12">Key Metrics — YTD 2026</div>
+      <div class="g ${t1?'g4':'g3'} mb20" id="kpi-${a.key}"></div>
+      <div class="g g21 mb20">
+        <div class="card">
+          <div class="card-lbl">FRT Monthly Trend (avg minutes)</div>
+          <div style="position:relative;height:200px"><canvas id="ch-${a.key}"></canvas></div>
+          <div style="font-size:10px;color:var(--dim);margin-top:6px;font-family:'Figtree',sans-serif">Lower is better · < 60min = Excellent · < 240min = Good</div>
+        </div>
+        <div class="card" id="ins-${a.key}"><div class="card-lbl">Insights</div></div>
+      </div>
+      <div class="g g2 mb20">
+        <div class="card" id="sla-${a.key}"><div class="card-lbl">SLA Achievement — YTD</div></div>
+        <div class="card" id="csat-${a.key}"><div class="card-lbl">CSAT — YTD 2026</div></div>
+      </div>
+      <div class="sec-lbl mb12">Monthly Volume & TTR</div>
+      <div class="card mb20">
+        <div class="tbl-wrap"><table class="tbl" id="tbl-${a.key}"><thead></thead><tbody></tbody></table></div>
+      </div>
+      ${!t1 ? '<div id="backline-' + a.key + '"></div>' : ''}
+    `;
+    cont.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════
+// RENDER DISPATCH
+// ═══════════════════════════════════════
+function render(key){
+  saveDS();
+  if(key==='overview') renderOverview();
+  else if(key==='upload') { renderLog(); renderAliasTable(); renderBuiltInAliases(); }
+  else { const a=AGENTS.find(x=>x.key===key); if(a) renderAgent(a); }
+}
+
+// ═══════════════════════════════════════
+// RENDER OVERVIEW
+// ═══════════════════════════════════════
+function renderOverview(){
+  // Breach banner
+  const banners = [];
+  AGENTS.forEach(a=>{ const s=DS.sla[a.key]; if(s?.active?.length) banners.push(`<strong>${a.name}</strong>: ${s.active.length} active breach${s.active.length>1?'es':''}`)});
+  document.getElementById('ovBreachBanner').innerHTML = banners.length
+    ? `<div class="breach-box">🚨 <span>${banners.join(' · ')}</span></div>` : '';
+
+  // Summary table
+  const months = Object.keys(DS.monthlyCreated).sort();
+  const tbody = document.getElementById('ovSummaryBody');
+  tbody.innerHTML = AGENTS.map(a=>{
+    const c=DS.counts[a.key]||{};
+    const csat=DS.csat[a.key]||{good:0,bad:0};
+    const sla=DS.sla[a.key]||null;
+    const csatScore = csat.good+csat.bad>0 ? (csat.good/(csat.good+csat.bad)*100).toFixed(1) : null;
+    return `<tr>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-family:'Figtree',sans-serif;"><span style="width:7px;height:7px;border-radius:50%;background:${a.color};display:inline-block"></span><span style="color:${a.color}">${a.name}</span></span></td>
+      <td><span class="badge ${a.tier===1?'bd':'bb'}">T${a.tier}</span></td>
+      <td>${c.created||'—'}</td>
+      <td>${c.solved||'—'}</td>
+      <td>${netHtml(c.created,c.solved)}</td>
+      <td style="${c.unsolved>10?'color:var(--red)':c.unsolved>5?'color:var(--yellow)':''}">${c.unsolved??'—'}</td>
+      <td style="${c.reopened>40?'color:var(--red)':c.reopened>20?'color:var(--yellow)':''}">${c.reopened??'—'}</td>
+      <td class="${csatCls(csatScore)}">${csatScore?csatScore+'%':'—'}</td>
+      <td class="${slaCls(sla?.rate)}">${sla?.rate?sla.rate+'%':'—'}</td>
+      <td class="${ttrCls(c.ttr)}">${c.ttr?c.ttr+'d':'—'}</td>
+      <td class="${frtCls(c.frtMedian)}">${c.frtMedian?c.frtMedian+'m':'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // Monthly volume table
+  const mt = document.getElementById('ovMonthlyTable');
+  mt.querySelector('thead').innerHTML = '<tr><th>Agent</th>' + months.map(m=>`<th>${m.slice(5)}</th>`).join('') + '<th>YTD Total</th></tr>';
+  mt.querySelector('tbody').innerHTML = AGENTS.map(a=>{
+    const vals = months.map(m=>{
+      const v = DS.monthlyCreated[m]?.[a.key]||0;
+      const max = Math.max(...Object.values(DS.monthlyCreated[m]||{}).map(Number));
+      const pct = max>0 ? Math.round(v/max*100) : 0;
+      const bg = v>0 ? `background:${a.color}${Math.round(pct*0.4+15).toString(16).padStart(2,'0')}` : '';
+      return `<td style="${bg}">${v||0}</td>`;
+    });
+    const total = months.reduce((s,m)=>s+(DS.monthlyCreated[m]?.[a.key]||0),0);
+    return `<tr><td><span style="color:${a.color};font-weight:600">${a.name}</span></td>${vals.join('')}<td style="font-weight:700">${total}</td></tr>`;
+  }).join('');
+
+  // FRT trend chart
+  const ctx = document.getElementById('ovFrtChart');
+  if(CHARTS.overview) CHARTS.overview.destroy();
+  const labels = Object.keys(DS.frtMonthly).sort().map(m=>m.slice(5));
+  const monthKeys = Object.keys(DS.frtMonthly).sort();
+  const datasets = AGENTS.map(a=>({
+    label:a.name, borderColor:a.color, backgroundColor:'transparent',
+    data:monthKeys.map(m=>DS.frtMonthly[m]?.[a.key]??null),
+    tension:0.4, pointRadius:4, pointBackgroundColor:a.color, borderWidth:2,
+  }));
+  CHARTS.overview = new Chart(ctx,{type:'line',data:{labels,datasets},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmtMin(c.raw)}`}}},
+    scales:{
+      x:{grid:{color:'rgba(50,49,45,0.6)'},ticks:{color:'#A6A296',font:{family:'Figtree',size:10}}},
+      y:{grid:{color:'rgba(50,49,45,0.6)'},ticks:{color:'#A6A296',font:{family:'Figtree',size:10},callback:v=>fmtMin(v)}}
+    }
+  }});
+  document.getElementById('ovLegend').innerHTML = AGENTS.map(a=>`<span style="color:${a.color};display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:${a.color};display:inline-block"></span>${a.name}</span>`).join('');
+
+  // SLA cards
+  document.getElementById('ovSlaCards').innerHTML = AGENTS.map(a=>{
+    const s=DS.sla[a.key]; if(!s) return '';
+    const cls=slaCls(s.rate);
+    return `<div class="card">
+      <div class="card-lbl">${a.name}</div>
+      <div class="kpi-val ${cls}" style="font-size:22px;margin-bottom:6px">${s.rate}%</div>
+      <div class="sla-track"><div class="sla-fill" style="width:${Math.min(s.rate,100)}%;background:var(--${cls})"></div></div>
+      <div class="sla-lbls"><span>${s.achieved}/${s.total}</span><span>${s.breached} breached</span></div>
+      ${s.active?.length?`<div style="margin-top:6px"><span class="badge br">⚠ ${s.active.length} active</span></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// RENDER AGENT
+// ═══════════════════════════════════════
+function renderAgent(a){
+  const key=a.key; const t1=a.tier===1;
+  const c=DS.counts[key]||{};
+  const csat=DS.csat[key]||{good:0,bad:0};
+  const sla=DS.sla[key]||null;
+  const csatScore = csat.good+csat.bad>0?(csat.good/(csat.good+csat.bad)*100).toFixed(1):null;
+
+  // Active breach
+  document.getElementById('br-'+key).innerHTML = sla?.active?.length
+    ? `<div class="breach-box">🚨 <span><strong>${sla.active.length} Active SLA Breach${sla.active.length>1?'es':''}:</strong> ${sla.active.map(b=>`#${b.tid} (${b.metric} · ${b.policy})`).join(' · ')}</span></div>` : '';
+
+  // KPIs
+  const monthKeys = Object.keys(DS.frtMonthly).sort();
+  const latestMonth = monthKeys[monthKeys.length-1];
+  const prevMonth   = monthKeys[monthKeys.length-2];
+  const latFrt = DS.frtMonthly[latestMonth]?.[key];
+  const prvFrt = DS.frtMonthly[prevMonth]?.[key];
+  let trendHtml='';
+  if(latFrt!=null&&prvFrt!=null){
+    const pct=Math.round(Math.abs(latFrt-prvFrt)/prvFrt*100);
+    trendHtml = latFrt<prvFrt ? `<div class="kpi-trend tg">▼ ${pct}% vs ${prevMonth.slice(5)}</div>` :
+                latFrt>prvFrt ? `<div class="kpi-trend tb">▲ ${pct}% vs ${prevMonth.slice(5)}</div>` :
+                `<div class="kpi-trend tf">→ flat</div>`;
+  }
+
+  const kpiEl=document.getElementById('kpi-'+key);
+  const ttrNote = c.ttrNote ? `<div style="font-size:9px;color:var(--dim);margin-top:3px;font-family:'Figtree',sans-serif">${c.ttrNote}</div>` : '';
+  if(t1){
+    kpiEl.innerHTML=`
+      <div class="card kpi" style="border-color:${a.color}40">
+        <div class="card-lbl">FRT Median (YTD)</div>
+        <div class="kpi-val ${frtCls(c.frtMedian)}">${c.frtMedian?c.frtMedian+'m':'—'}</div>
+        <div class="kpi-sub">Latest month avg: ${fmtMin(latFrt)}</div>${trendHtml}
+      </div>
+      <div class="card kpi">
+        <div class="card-lbl">CSAT (YTD)</div>
+        <div class="kpi-val ${csatCls(csatScore)}">${csatScore?csatScore+'%':'—'}</div>
+        <div class="kpi-sub">${csat.good} good · ${csat.bad} bad · ${csat.good+csat.bad} rated</div>
+      </div>
+      <div class="card kpi">
+        <div class="card-lbl">SLA Rate (YTD)</div>
+        <div class="kpi-val ${slaCls(sla?.rate)}">${sla?.rate?sla.rate+'%':'—'}</div>
+        <div class="kpi-sub">${sla?`${sla.achieved}/${sla.total} achieved`:'—'}</div>
+      </div>
+      <div class="card kpi">
+        <div class="card-lbl">Avg TTR (YTD)</div>
+        <div class="kpi-val ${ttrCls(c.ttr)}">${c.ttr?c.ttr+'d':'—'}</div>
+        <div class="kpi-sub">${c.created||0} created · ${c.solved||0} solved</div>${ttrNote}
+      </div>`;
+  } else {
+    kpiEl.innerHTML=`
+      <div class="card kpi" style="border-color:${a.color}40">
+        <div class="card-lbl">FRT Median (YTD)</div>
+        <div class="kpi-val ${frtCls(c.frtMedian)}">${c.frtMedian?c.frtMedian+'m':'—'}</div>
+        <div class="kpi-sub">Latest month avg: ${fmtMin(latFrt)}</div>${trendHtml}
+      </div>
+      <div class="card kpi">
+        <div class="card-lbl">CSAT (YTD)</div>
+        <div class="kpi-val ${csatCls(csatScore)}">${csatScore?csatScore+'%':'—'}</div>
+        <div class="kpi-sub">${csat.good} good · ${csat.bad} bad</div>
+      </div>
+      <div class="card kpi">
+        <div class="card-lbl">SLA Rate (YTD)</div>
+        <div class="kpi-val ${slaCls(sla?.rate)}">${sla?.rate?sla.rate+'%':'—'}</div>
+        <div class="kpi-sub">${sla?`${sla.achieved}/${sla.total}`:'—'}</div>
+      </div>`;
+  }
+
+  // FRT chart
+  const ctx=document.getElementById('ch-'+key);
+  if(CHARTS[key]) CHARTS[key].destroy();
+  const mKeys=Object.keys(DS.frtMonthly).sort();
+  CHARTS[key]=new Chart(ctx,{type:'line',data:{
+    labels:mKeys.map(m=>m.slice(5)),
+    datasets:[{data:mKeys.map(m=>DS.frtMonthly[m]?.[key]??null),borderColor:a.color,backgroundColor:a.color+'1a',tension:0.4,pointBackgroundColor:a.color,pointRadius:5,fill:true,borderWidth:2.5}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtMin(c.raw)}}},
+    scales:{x:{grid:{color:'rgba(50,49,45,0.6)'},ticks:{color:'#A6A296',font:{family:'Figtree',size:10}}},
+            y:{grid:{color:'rgba(50,49,45,0.6)'},ticks:{color:'#A6A296',font:{family:'Figtree',size:10},callback:v=>fmtMin(v)}}}}});
+
+  // Insights
+  document.getElementById('ins-'+key).innerHTML='<div class="card-lbl">Insights</div>'+buildInsights(key,a,c,csat,sla,latFrt,prvFrt);
+
+  // SLA card
+  const slaEl=document.getElementById('sla-'+key);
+  if(sla){
+    const cls=slaCls(sla.rate);
+    slaEl.innerHTML=`<div class="card-lbl">SLA Achievement — YTD</div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">
+        <span class="kpi-val ${cls}" style="font-size:28px">${sla.rate}%</span>
+        <span style="font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif">${sla.achieved} / ${sla.total}</span>
+      </div>
+      <div class="sla-track"><div class="sla-fill" style="width:${Math.min(sla.rate,100)}%;background:var(--${cls})"></div></div>
+      <div class="sla-lbls" style="margin-bottom:8px"><span>0%</span><span>95% target</span><span>100%</span></div>
+      <div style="font-size:10px;color:var(--dim);font-family:'Figtree',sans-serif;margin-bottom:8px">${sla.detail}</div>
+      ${sla.active?.length?`<div class="card-lbl" style="margin-top:10px">Active Breaches</div>${sla.active.map(b=>`<div class="breach-box" style="margin-bottom:5px;font-size:11px">⚠️ #${b.tid} · ${b.metric} · ${b.policy}</div>`).join('')}`:`<span class="badge bg">✓ No active breaches</span>`}`;
+  }
+
+  // CSAT card
+  document.getElementById('csat-'+key).innerHTML=`<div class="card-lbl">CSAT — YTD 2026</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px">
+      <span class="kpi-val ${csatCls(csatScore)}" style="font-size:28px">${csatScore?csatScore+'%':'—'}</span>
+      <span style="font-size:11px;color:var(--dim);font-family:'Figtree',sans-serif">${csat.good+csat.bad} surveys rated</span>
+    </div>
+    <div style="display:flex;gap:24px;margin-bottom:12px">
+      <div><div style="font-size:20px;font-weight:800;color:var(--green)">${csat.good}</div><div style="font-size:9px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:2px">GOOD</div></div>
+      <div><div style="font-size:20px;font-weight:800;color:${csat.bad>0?'var(--red)':'var(--dim)'}">${csat.bad}</div><div style="font-size:9px;color:var(--dim);font-family:'Figtree',sans-serif;margin-top:2px">BAD</div></div>
+    </div>
+    ${csat.bad>0?`<div class="ins neg"><span class="ins-ico">⚠️</span><span>${csat.bad} bad rating${csat.bad>1?'s':''} — review specific ticket${csat.bad>1?'s':''} in 1:1.</span></div>`:`<div class="ins pos"><span class="ins-ico">✅</span><span>No bad ratings YTD.</span></div>`}`;
+
+  // Monthly table
+  const tbl=document.getElementById('tbl-'+key);
+  const mks=Object.keys(DS.monthlyCreated).sort();
+  tbl.querySelector('thead').innerHTML='<tr><th>Month</th><th>Created</th><th>FRT Avg</th><th>FRT Status</th></tr>';
+  tbl.querySelector('tbody').innerHTML=mks.map(m=>{
+    const vol=DS.monthlyCreated[m]?.[key]||0;
+    const frt=DS.frtMonthly[m]?.[key];
+    const cls=frt?frtCls(frt):'dim';
+    const status=frt==null?'—':frt<=60?'✓ Excellent':frt<=240?'Good':'Needs Work';
+    return `<tr><td>${m}</td><td>${vol}</td><td class="${cls}">${frt!=null?fmtMin(frt):'—'}</td><td class="${cls}" style="font-size:11px">${status}</td></tr>`;
+  }).join('');
+
+  // Backline section for T2
+  if (!t1 && document.getElementById('backline-'+key)) {
+    renderBackline(key, a);
+  }
+}
+
+// ═══════════════════════════════════════
+// RENDER BACKLINE (T2 only)
+// ═══════════════════════════════════════
+function renderBackline(key, a) {
+  const el = document.getElementById('backline-' + key);
+  if (!el) return;
+  const bl = DS.backline?.[key];
+  if (!bl) {
+    el.innerHTML = `
+      <div class="sec-lbl mb12">Backline Queue — Tier 2</div>
+      <div class="card" style="padding:20px;color:var(--dim);text-align:center;font-family:'Figtree',sans-serif;font-size:11px">
+        Upload Backline CSV files (On Hold, Open, Pending, Solved, In Progress) to populate this section.
+      </div>`;
+    return;
+  }
+
+  const priColor = {URGENT:'var(--red)',HIGH:'var(--yellow)',NORMAL:'var(--blue)',LOW:'var(--dim)'};
+  const ageBucketColor = (days) => days > 21 ? 'var(--red2)' : days >= 14 ? 'var(--yellow2)' : days >= 7 ? 'var(--blue2)' : 'var(--green2)';
+  const ageBucketTextColor = (days) => days > 21 ? 'var(--red)' : days >= 14 ? 'var(--yellow)' : days >= 7 ? 'var(--blue)' : 'var(--green)';
+  const agePillColor = (age) => age > 21 ? 'var(--red2);color:var(--red)' : age >= 14 ? 'var(--yellow2);color:var(--yellow)' : age >= 7 ? 'var(--blue2);color:var(--blue)' : 'var(--green2);color:var(--green)';
+
+  // Compute EE-blocked % of hold tickets
+  const eeBlockedPct = Math.round(bl.eeTagCount / bl.jiraOfHold * 100);
+
+  el.innerHTML = `
+    <div class="sec-lbl mb12">Backline Queue — ${bl.period}</div>
+
+    <!-- Header summary -->
+    <div class="bl-header mb12">
+      <span class="bl-icon">🗂️</span>
+      <div>
+        <div class="bl-title">${bl.totalActive} active tickets in queue · ${bl.solved} solved this period</div>
+        <div class="bl-sub">${bl.maxAge}d oldest ticket (#${bl.oldestTicketId}) · avg age ${bl.avgAge}d · ${bl.eeTagCount}/${bl.jiraOfHold} on-hold tickets EE-escalated</div>
+      </div>
+    </div>
+
+    <!-- Status KPIs -->
+    <div class="bl-kpi-row mb12">
+      <div class="bl-kpi" style="border-color:rgba(255,81,38,0.3)">
+        <div class="bl-kpi-val red">${bl.onHold}</div>
+        <div class="bl-kpi-lbl">On Hold</div>
+      </div>
+      <div class="bl-kpi" style="border-color:rgba(0,140,255,0.3)">
+        <div class="bl-kpi-val blue">${bl.open}</div>
+        <div class="bl-kpi-lbl">Open</div>
+      </div>
+      <div class="bl-kpi" style="border-color:rgba(255,215,6,0.3)">
+        <div class="bl-kpi-val yellow">${bl.pending}</div>
+        <div class="bl-kpi-lbl">Pending</div>
+      </div>
+      <div class="bl-kpi" style="border-color:rgba(45,206,206,0.3)">
+        <div class="bl-kpi-val" style="color:var(--purple)">${bl.inProgress}</div>
+        <div class="bl-kpi-lbl">In Progress</div>
+      </div>
+      <div class="bl-kpi" style="border-color:rgba(93,195,46,0.3)">
+        <div class="bl-kpi-val green">${bl.solved}</div>
+        <div class="bl-kpi-lbl">Solved</div>
+      </div>
+    </div>
+
+    <!-- Two-column: age buckets + priority + oldest tickets -->
+    <div class="g g2 mb12">
+      <div class="card">
+        <div class="card-lbl">Ticket Age Breakdown</div>
+        <div class="age-bar">
+          <div class="age-bucket" style="background:${ageBucketColor(22)}">
+            <div class="val" style="color:${ageBucketTextColor(22)}">${bl.ageBuckets.over21}</div>
+            <div class="lbl">> 21 days</div>
+          </div>
+          <div class="age-bucket" style="background:${ageBucketColor(14)}">
+            <div class="val" style="color:${ageBucketTextColor(14)}">${bl.ageBuckets.d14_21}</div>
+            <div class="lbl">14–21 days</div>
+          </div>
+          <div class="age-bucket" style="background:${ageBucketColor(7)}">
+            <div class="val" style="color:${ageBucketTextColor(7)}">${bl.ageBuckets.d7_14}</div>
+            <div class="lbl">7–14 days</div>
+          </div>
+          <div class="age-bucket" style="background:${ageBucketColor(0)}">
+            <div class="val" style="color:${ageBucketTextColor(0)}">${bl.ageBuckets.under7}</div>
+            <div class="lbl">< 7 days</div>
+          </div>
+        </div>
+        <div class="card-lbl" style="margin-top:14px">Priority Breakdown (active)</div>
+        <div class="priority-row">
+          <div class="pri-chip" style="background:var(--red2);color:var(--red)">🔴 URGENT ${bl.urgentActive}</div>
+          <div class="pri-chip" style="background:var(--yellow2);color:var(--yellow)">🟡 HIGH ${bl.highActive}</div>
+          <div class="pri-chip" style="background:var(--blue2);color:var(--blue)">🔵 NORMAL ${bl.normalActive}</div>
+          <div class="pri-chip" style="background:var(--s3);color:var(--dim)">⚪ LOW ${bl.lowActive}</div>
+        </div>
+        <div class="card-lbl" style="margin-top:14px">EE Escalation Status (On-Hold tickets)</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+          <div style="flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden">
+            <div style="width:${eeBlockedPct}%;height:100%;background:var(--red);border-radius:3px;transition:width 0.8s"></div>
+          </div>
+          <span style="font-size:11px;font-family:'Figtree',sans-serif;color:var(--red);flex-shrink:0">${bl.eeTagCount}/${bl.jiraOfHold} EE-blocked (${eeBlockedPct}%)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-lbl">Oldest Open Tickets — Action Required</div>
+        ${bl.oldTickets.map(function(t){
+          var pc = priColor[t.priority] || 'var(--dim)';
+          var apc = agePillColor(t.age);
+          return '<div class="ticket-age-row">'
+            + '<span style="font-family:\'Figtree\',sans-serif;color:var(--blue)">#' + t.id + '</span>'
+            + '<span style="color:var(--dim);font-size:10px">' + t.status + '</span>'
+            + '<span class="pri-chip" style="background:' + pc + '22;color:' + pc + ';font-size:10px;padding:2px 6px">' + t.priority + '</span>'
+            + '<span class="age-pill" style="background:' + apc + '">' + t.age + 'd old</span>'
+            + '</div>';
+        }).join('')}
+        ${bl.ageBuckets.over21 + bl.ageBuckets.d14_21 > 0
+          ? '<div class="ins neg" style="margin-top:12px"><span class="ins-ico">⚠️</span><span><strong>' + (bl.ageBuckets.over21 + bl.ageBuckets.d14_21) + ' tickets are 14+ days old.</strong> Review each in 1:1 — confirm EE-blocked vs. actionable.</span></div>'
+          : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+function buildInsights(key,a,c,csat,sla,latFrt,prvFrt){
+  const items=[];
+  // FRT trend
+  if(latFrt!=null&&prvFrt!=null){
+    const pct=Math.round(Math.abs(latFrt-prvFrt)/prvFrt*100);
+    if(latFrt<prvFrt) items.push({cls:'pos',ico:'🚀',txt:`FRT improved <strong>${pct}%</strong> this period (${fmtMin(prvFrt)} → ${fmtMin(latFrt)}).`});
+    else if(latFrt>prvFrt) items.push({cls:'warn',ico:'📈',txt:`FRT worsened <strong>${pct}%</strong> this period (${fmtMin(prvFrt)} → ${fmtMin(latFrt)}).`});
+  }
+  // SLA
+  if(sla){
+    if(sla.rate<90) items.push({cls:'neg',ico:'⏰',txt:`SLA at <strong>${sla.rate}%</strong> — <strong>below 90% threshold</strong>. ${sla.breached} breaches YTD. Primarily First Reply Time.`});
+    else if(sla.rate<95) items.push({cls:'warn',ico:'⏰',txt:`SLA at <strong>${sla.rate}%</strong> — below 95% target. ${sla.breached} breaches YTD.`});
+    else items.push({cls:'pos',ico:'📊',txt:`SLA at <strong>${sla.rate}%</strong> — meeting the 95% target. ${sla.breached} breach${sla.breached!==1?'es':''} YTD.`});
+    if(sla.active?.length) items.push({cls:'neg',ico:'🚨',txt:`<strong>${sla.active.length} active breach${sla.active.length>1?'es':''} right now</strong> — needs immediate attention.`});
+  }
+  // Queue
+  if(c.created&&c.solved){
+    const net=c.solved-c.created;
+    if(net>=0) items.push({cls:'pos',ico:'✅',txt:`Queue positive YTD: resolved <strong>${Math.abs(net)} more</strong> than assigned.`});
+    else items.push({cls:'warn',ico:'⚠️',txt:`Queue growing YTD: <strong>${Math.abs(net)} more assigned</strong> than resolved. ${c.unsolved} still open.`});
+  }
+  // Reopens
+  if(c.reopened!=null){
+    const ratio = c.solved>0 ? (c.reopened/c.solved*100).toFixed(1) : null;
+    if(c.reopened<=15) items.push({cls:'pos',ico:'🎯',txt:`Low reopen rate: <strong>${c.reopened} (${ratio}%)</strong> of solved tickets reopened.`});
+    else if(c.reopened<=35) items.push({cls:'warn',ico:'🔄',txt:`<strong>${c.reopened} tickets reopened</strong> (${ratio}%) — review close criteria.`});
+    else items.push({cls:'neg',ico:'🔴',txt:`<strong>${c.reopened} tickets reopened</strong> (${ratio}%) — highest concern for resolution quality.`});
+  }
+  // CSAT
+  if(csat.bad>0) items.push({cls:'neg',ico:'⭐',txt:`<strong>${csat.bad} bad rating${csat.bad>1?'s':''}</strong> YTD. Review specific tickets in 1:1.`});
+  if(key==='sebastian') items.push({cls:'info',ico:'📌',txt:`Jan TTR avg (34.3d) inflated by old backlog tickets. Feb–May avg is 4.4d — tracking well.`});
+  if(key==='mary'||key==='laura') items.push({cls:'info',ico:'📋',txt:`Tier 2 TTR includes EE-escalated tickets which extend resolution time significantly.`});
+  if(!items.length) items.push({cls:'info',ico:'ℹ️',txt:'Upload fresh data to generate insights.'});
+  return items.map(i=>`<div class="ins ${i.cls}"><span class="ins-ico">${i.ico}</span><span>${i.txt}</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// CSV PROCESSING
+// ═══════════════════════════════════════
+function pTime(t){ if(!t||!t.trim()) return null; const p=t.trim().split(':'); if(p.length===3){const m=parseInt(p[0])*60+parseInt(p[1])+parseFloat(p[2])/60; return isNaN(m)?null:m;} return null; }
+
+function detectType(headers){
+  const h=headers.map(x=>(x||'').toLowerCase()).join('|');
+  if(h.includes('engagements agent')&&h.includes('first reply time for email')) return 'eff_summary';
+  if(h.includes('first reply time (min)')) return 'frt_ticket';
+  if(h.includes('full resolution time')) return 'frt_full';
+  if(h.includes('solved tickets')&&h.includes('ticket solved - date')) return 'ticket_solved';
+  if(h.includes('tickets')&&h.includes('ticket solved - date')&&!h.includes('solved tickets')&&!h.includes('unsolved')&&!h.includes('reopened')&&!h.includes('one-touch')) return 'ticket_created';
+  if(h.includes('unsolved tickets')) return 'ticket_unsolved';
+  if(h.includes('reopened tickets')) return 'ticket_reopened';
+  if(h.includes('one-touch')) return 'ticket_onetouch';
+  if(h.includes('good satisfaction')) return 'csat_good';
+  if(h.includes('bad satisfaction')) return 'csat_bad';
+  if(h.includes('breached sla tickets')&&h.includes('sla tickets')&&!h.includes('active')) return 'sla_rate';
+  if(h.includes('active sla tickets')) return 'sla_active';
+  if(h.includes('achieved sla tickets')) return 'sla_achieved';
+  if(h.includes('breached sla tickets')&&!h.includes('sla tickets\t')) return 'sla_breached';
+  // Backline files (ticket-level with queue/assignment fields)
+  if((h.includes('ticket status')&&h.includes('ticket created')&&h.includes('sla status'))&&h.includes('queue')) return 'backline_queue';
+  if(h.includes('ticket status')&&h.includes('ticket created')&&h.includes('first assignment time')) return 'backline_queue';
+  return 'unknown';
+}
+
+function handleFiles(files){
+  const unrecognized = new Set();
+  Array.from(files).forEach(f=>{
+    Papa.parse(f,{header:true,skipEmptyLines:true,delimiter:',',complete:r=>{
+      // Try comma first, fallback to semicolon if single column
+      let rows = r.data, fields = r.meta.fields||[];
+      if(fields.length <= 1){
+        Papa.parse(f,{header:true,skipEmptyLines:true,delimiter:';',complete:r2=>{
+          const ur = processFile(f.name, detectType(r2.meta.fields||[]), r2.data);
+          ur.forEach(n=>unrecognized.add(n));
+          showUnrecBanner([...unrecognized]);
+          render(curPage);
+        }});
+        return;
+      }
+      const ur = processFile(f.name, detectType(fields), rows);
+      ur.forEach(n=>unrecognized.add(n));
+      showUnrecBanner([...unrecognized]);
+      render(curPage);
+    }});
+  });
+  ['quickUp','browseIn'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+function dropHandler(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+
+function processFile(name, type, rows){
+  const today=new Date().toISOString().slice(0,10);
+  const unrecognized = new Set();
+  let detail='';
+
+  // Helper that also tracks unrecognized names
+  const getKey = (row) => {
+    const raw = row['Assignee name'] || row['Assignee'] || '';
+    const k = rKey(raw);
+    if(!k && raw.trim()) unrecognized.add(raw.trim());
+    return k;
+  };
+
+  if(type==='frt_ticket'){
+    // Rebuild monthly FRT from ticket-level data
+    const newMonthly={};
+    rows.forEach(r=>{
+      const k=getKey(r); const v=parseFloat(r['First reply time (min)']||'');
+      const m=(r['Ticket created - Date']||'').slice(0,7);
+      if(!k||isNaN(v)||!m) return;
+      if(!newMonthly[m]) newMonthly[m]={};
+      if(!newMonthly[m][k]) newMonthly[m][k]=[];
+      newMonthly[m][k].push(v);
+    });
+    Object.entries(newMonthly).forEach(([m,agMap])=>{
+      if(!DS.frtMonthly[m]) DS.frtMonthly[m]={};
+      Object.entries(agMap).forEach(([k,vals])=>{ DS.frtMonthly[m][k]=Math.round(vals.reduce((s,v)=>s+v,0)/vals.length); });
+    });
+    // Update YTD median
+    const allByAgent={};
+    rows.forEach(r=>{const k=getKey(r);const v=parseFloat(r['First reply time (min)']||'');if(k&&!isNaN(v)){if(!allByAgent[k])allByAgent[k]=[];allByAgent[k].push(v);}});
+    Object.entries(allByAgent).forEach(([k,vals])=>{
+      const s=vals.slice().sort((a,b)=>a-b);
+      if(!DS.counts[k]) DS.counts[k]={};
+      DS.counts[k].frtMedian=Math.round(s[Math.floor(s.length/2)]);
+      DS.counts[k].frtAvg=Math.round(s.reduce((a,b)=>a+b,0)/s.length);
+    });
+    detail=`${rows.length} FRT records`;
+  }
+  else if(type==='ticket_solved'){
+    const byAgent={}; const ttrByAgent={};
+    rows.forEach(r=>{
+      const k=getKey(r); if(!k) return;
+      byAgent[k]=(byAgent[k]||0)+1;
+      const cd=r['Ticket created - Date']?.trim(); const sd=r['Ticket solved - Date']?.trim();
+      if(cd&&sd&&sd!==' '){
+        try{const ttr=Math.round((new Date(sd)-new Date(cd))/(86400000));
+          if(!ttrByAgent[k]) ttrByAgent[k]={total:0,count:0};
+          ttrByAgent[k].total+=ttr; ttrByAgent[k].count++;
+        }catch(e){}
+      }
+    });
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.counts[k])DS.counts[k]={};DS.counts[k].solved=v;});
+    Object.entries(ttrByAgent).forEach(([k,d])=>{if(!DS.counts[k])DS.counts[k]={};DS.counts[k].ttr=parseFloat((d.total/d.count).toFixed(1));});
+    detail=`${rows.length} solved tickets`;
+  }
+  else if(type==='ticket_created'){
+    const byAgent={}; const byMonth={};
+    rows.forEach(r=>{
+      const k=getKey(r); const m=(r['Ticket created - Date']||'').slice(0,7); if(!k) return;
+      byAgent[k]=(byAgent[k]||0)+1;
+      if(m){if(!byMonth[m])byMonth[m]={};byMonth[m][k]=(byMonth[m][k]||0)+1;}
+    });
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.counts[k])DS.counts[k]={};DS.counts[k].created=v;});
+    Object.entries(byMonth).forEach(([m,agMap])=>{if(!DS.monthlyCreated[m])DS.monthlyCreated[m]={};Object.entries(agMap).forEach(([k,v])=>DS.monthlyCreated[m][k]=v);});
+    detail=`${rows.length} created tickets`;
+  }
+  else if(type==='ticket_unsolved'){
+    const byAgent={};
+    rows.forEach(r=>{const k=getKey(r);if(k)byAgent[k]=(byAgent[k]||0)+1;});
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.counts[k])DS.counts[k]={};DS.counts[k].unsolved=v;});
+    detail=`${rows.length} unsolved tickets`;
+  }
+  else if(type==='ticket_reopened'){
+    const byAgent={};
+    rows.forEach(r=>{const k=getKey(r);const v=parseFloat(r['Reopened tickets']||'0');if(k&&v>0)byAgent[k]=(byAgent[k]||0)+1;});
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.counts[k])DS.counts[k]={};DS.counts[k].reopened=v;});
+    detail=`${rows.length} rows scanned`;
+  }
+  else if(type==='csat_good'){
+    const byAgent={};
+    rows.forEach(r=>{const k=getKey(r);if(k)byAgent[k]=(byAgent[k]||0)+1;});
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.csat[k])DS.csat[k]={good:0,bad:0};DS.csat[k].good=v;});
+    detail=`${rows.length} good ratings`;
+  }
+  else if(type==='csat_bad'){
+    const byAgent={};
+    rows.forEach(r=>{const k=getKey(r);if(k)byAgent[k]=(byAgent[k]||0)+1;});
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.csat[k])DS.csat[k]={good:0,bad:0};DS.csat[k].bad=v;});
+    detail=`${rows.length} bad ratings`;
+  }
+  else if(type==='sla_rate'){
+    const byAgent={};
+    rows.forEach(r=>{
+      const k=getKey(r); if(!k) return;
+      if(!byAgent[k]) byAgent[k]={total:0,breached:0,metrics:{}};
+      byAgent[k].total++;
+      const b=parseFloat(r['Breached SLA tickets']||'0');
+      if(b>0){byAgent[k].breached++;const m=r['SLA metric']||'';byAgent[k].metrics[m]=(byAgent[k].metrics[m]||0)+1;}
+    });
+    Object.entries(byAgent).forEach(([k,d])=>{
+      const ach=d.total-d.breached;
+      const rate=parseFloat((ach/d.total*100).toFixed(1));
+      const detail2=Object.entries(d.metrics).map(([m,c])=>`${c} ${m}`).join(' · ')||'—';
+      DS.sla[k]={total:d.total,achieved:ach,breached:d.breached,rate,detail:detail2,active:DS.sla[k]?.active||[]};
+    });
+    detail=`${rows.length} SLA records`;
+  }
+  else if(type==='sla_active'){
+    const byAgent={};
+    rows.forEach(r=>{
+      const k=getKey(r); if(!k) return;
+      if(!byAgent[k]) byAgent[k]=[];
+      byAgent[k].push({tid:r['SLA policy ticket ID']||'',metric:r['SLA metric']||'',policy:(r['SLA policy name']||'').replace(/[🔷🔔🔕 ]/g,'')});
+    });
+    Object.entries(byAgent).forEach(([k,v])=>{if(!DS.sla[k])DS.sla[k]={total:0,achieved:0,breached:0,rate:0,detail:'—',active:[]};DS.sla[k].active=v;});
+    detail=`${rows.length} active SLA tickets`;
+  }
+  else if(type==='backline_queue'){
+    if(!DS._backlineRaw) DS._backlineRaw = [];
+    rows.forEach(r=>{
+      const raw = r['Assignee'] || r['Assignee name'] || '';
+      const k = rKey(raw);
+      if(!k && raw.trim()) unrecognized.add(raw.trim());
+      if(k==='mary'||k==='laura'){
+        const tid = r['Ticket ID'] || '';
+        if(tid && !DS._backlineRaw.find(x=>x['Ticket ID']===tid)) DS._backlineRaw.push(r);
+      }
+    });
+    rebuildBacklineStats();
+    detail = `${rows.length} backline tickets`;
+  }
+
+  DS.log.unshift({name,type:type==='unknown'?'⚠ unknown':type,detail,date:today});
+  renderLog();
+  return unrecognized;
+}
+
+function rebuildBacklineStats(){
+  if(!DS._backlineRaw||!DS._backlineRaw.length) return;
+  const today = new Date('2026-05-26');
+  const agentKeys = {
+    'Mary H': 'mary',
+    'Laura Posada': 'laura'
+  };
+  if(!DS.backline) DS.backline = {};
+
+  Object.entries(agentKeys).forEach(([agentName, key])=>{
+    const rows = DS._backlineRaw.filter(r=>(r['Assignee']||r['Assignee name']||'')===agentName);
+    if(!rows.length) return;
+
+    let onHold=0, open=0, pending=0, solved=0;
+    const ages = [];
+    let urgentActive=0, highActive=0, normalActive=0, lowActive=0;
+    let jiraTag=0, eeTag=0;
+    const oldTickets = [];
+    const activeRows = [];
+
+    rows.forEach(r=>{
+      const status = (r['Ticket status']||'').trim();
+      const isSolved = status === 'Solved' || status === 'Closed';
+      if(isSolved) { solved++; return; }
+      activeRows.push(r);
+      if(status==='On-hold'||status==='On Hold') onHold++;
+      else if(status==='Open') open++;
+      else if(status==='Pending') pending++;
+
+      const pri = (r['Ticket priority']||'').toUpperCase();
+      if(pri==='URGENT') urgentActive++;
+      else if(pri==='HIGH') highActive++;
+      else if(pri==='NORMAL') normalActive++;
+      else lowActive++;
+
+      const created = r['Ticket created']||'';
+      if(created) {
+        try {
+          const d = new Date(created.slice(0,10));
+          const age = Math.round((today-d)/(86400000));
+          ages.push({id:r['Ticket ID'],status,age,priority:pri});
+          const tags = r['Tags']||'';
+          if(tags.includes('backline_jira_created')) jiraTag++;
+          if(tags.includes('send_to_ee')||tags.includes('jira_escalated')) eeTag++;
+        } catch(e){}
+      }
+    });
+
+    ages.sort((a,b)=>b.age-a.age);
+    const over21 = ages.filter(a=>a.age>21).length;
+    const d14_21 = ages.filter(a=>a.age>=14&&a.age<=21).length;
+    const d7_14  = ages.filter(a=>a.age>=7&&a.age<14).length;
+    const under7 = ages.filter(a=>a.age<7).length;
+    const avgAge = ages.length ? (ages.reduce((s,a)=>s+a.age,0)/ages.length).toFixed(1)*1 : 0;
+    const maxAge = ages.length ? ages[0].age : 0;
+    const holdCount = rows.filter(r=>{const s=(r['Ticket status']||'').trim();return s==='On-hold'||s==='On Hold';}).length;
+
+    DS.backline[key] = {
+      period: 'Latest Upload',
+      onHold, open, pending,
+      inProgress: rows.length,
+      solved,
+      totalActive: activeRows.length,
+      urgentActive, highActive, normalActive, lowActive,
+      avgAge, maxAge, oldestTicketId: ages[0]?.id||'—',
+      ageBuckets: {over21, d14_21, d7_14, under7},
+      jiraTagCount: jiraTag, eeTagCount: eeTag, jiraOfHold: holdCount||1,
+      oldTickets: ages.slice(0,8).map(a=>({id:a.id,status:a.status,age:a.age,priority:a.priority}))
+    };
+  });
+}
+
+function renderLog(){
+  const el=document.getElementById('uploadLog');
+  const rs=document.getElementById('resetArea');
+  if(!DS.log.length){el.innerHTML='<div style="color:var(--dim);text-align:center;padding:24px;font-family:\'Figtree\',sans-serif;font-size:11px">No uploads yet this session</div>';if(rs)rs.style.display='none';return;}
+  if(rs)rs.style.display='block';
+  const tc={'frt_ticket':'bb','ticket_solved':'bg','ticket_created':'bb','ticket_unsolved':'by','ticket_reopened':'by','csat_good':'bg','csat_bad':'br','sla_rate':'bb','sla_active':'br'};
+  el.innerHTML=DS.log.map(l=>`<div class="log-item"><div><div class="log-name">${l.name}</div><div class="log-meta">${l.detail} · ${l.date} · <span class="badge ${tc[l.type]||'bd'}">${l.type}</span></div></div><span style="color:var(--green);font-size:16px">✓</span></div>`).join('');
+  // Also refresh alias table if on upload page
+  renderAliasTable();
+  renderBuiltInAliases();
+}
+
+function resetData(){
+  if(!confirm('Reset to YTD seed data?')) return;
+  Object.assign(DS,{monthlyCreated:{},counts:{},frtMonthly:{},csat:{},sla:{},effSnaps:[],tickets:{lucy:[],sebastian:[],jonathan:[],mariana:[],santiago:[],obed:[],andres:[],mary:[],laura:[]},log:[],_backlineRaw:[]});
+  Object.values(CHARTS).forEach(c=>c?.destroy()); Object.keys(CHARTS).forEach(k=>delete CHARTS[k]);
+  if(!loadDS()) seedYTD();
+  render(curPage);
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+}
+
+// INIT
+buildAgentPages();
+renderOverview();
+</script>
+</body>
+</html>

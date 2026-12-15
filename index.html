@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Team Suite — Omar Salcedo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-title">Support Team Suite</div>
+      <div class="sb-logo-sub">Omar Salcedo · Tier 1 / Tier 2</div>
+    </div>
+
+    <button class="sb-item active" data-page="home" onclick="goPage('home')">
+      <span class="ico">&#8962;</span> Home
+    </button>
+
+    <div class="sb-section">By person / team</div>
+    <button class="sb-item" data-page="individual" onclick="goPage('individual')">
+      <span class="ico">&#128100;</span> Individual view
+    </button>
+    <button class="sb-item" data-page="group" onclick="goPage('group')">
+      <span class="ico">&#128101;</span> Group / team view
+    </button>
+    <button class="sb-item" data-page="stakeholder" onclick="goPage('stakeholder')">
+      <span class="ico">&#128202;</span> Stakeholder view
+    </button>
+
+    <div class="sb-section">Tools</div>
+    <button class="sb-item" data-page="tool-metrics" onclick="goPage('tool-metrics')">
+      <span class="ico">&#9878;</span> Team Metrics
+    </button>
+    <button class="sb-item" data-page="tool-activity" onclick="goPage('tool-activity')">
+      <span class="ico">&#128200;</span> Agent Activity
+    </button>
+    <button class="sb-item" data-page="tool-status" onclick="goPage('tool-status')">
+      <span class="ico">&#9201;</span> Status Timeline
+    </button>
+    <button class="sb-item" data-page="tool-oneonone" onclick="goPage('tool-oneonone')">
+      <span class="ico">&#128221;</span> 1:1 Notes
+    </button>
+    <button class="sb-item" data-page="tool-trends" onclick="goPage('tool-trends')">
+      <span class="ico">&#127942;</span> Team Trends
+    </button>
+    <button class="sb-item" data-page="tool-insights" onclick="goPage('tool-insights')">
+      <span class="ico">&#128161;</span> Insights
+    </button>
+
+    <div class="sb-footer">
+      <div class="theme-toggle" onclick="toggleSuiteTheme()">
+        <span id="themeLabel">Dark mode</span>
+        <div class="theme-switch"></div>
+      </div>
+      <div class="sb-note">Each tool keeps its own uploads &amp; local data — nothing here shares storage yet.</div>
+    </div>
+  </nav>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <main class="main">
+
+    <!-- ─── HOME ─── -->
+    <section class="page active" id="page-home">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Support Team Suite</div>
+          <div class="page-sub">One entry point for all four tools — quality, activity, presence, and coaching.</div>
+        </div>
+      </div>
+
+      <div class="lens-row">
+        <button class="lens-card" onclick="goPage('individual')">
+          <div class="lens-ico">&#128100;</div>
+          <div class="lens-title">Individual</div>
+          <div class="lens-desc">Everything about one agent — metrics, activity, status, coaching notes.</div>
+        </button>
+        <button class="lens-card" onclick="goPage('group')">
+          <div class="lens-ico">&#128101;</div>
+          <div class="lens-title">Group / Team</div>
+          <div class="lens-desc">How the whole team is doing — overview tabs across all four tools.</div>
+        </button>
+        <button class="lens-card" onclick="goPage('stakeholder')">
+          <div class="lens-ico">&#128202;</div>
+          <div class="lens-title">Stakeholder</div>
+          <div class="lens-desc">Presentation-ready summaries to share up and out.</div>
+        </button>
+      </div>
+
+      <div class="sec-lbl">Tools in this suite</div>
+      <div class="tool-grid">
+        <button class="tool-card" onclick="goPage('tool-metrics')">
+          <div class="tool-card-ico">&#9878;</div>
+          <div class="tool-card-name">Team Metrics Dashboard</div>
+          <div class="tool-card-desc">FRT, CSAT, TTR, SLA achievement, reopens, backline queue.</div>
+        </button>
+        <button class="tool-card" onclick="goPage('tool-activity')">
+          <div class="tool-card-ico">&#128200;</div>
+          <div class="tool-card-name">Agent Activity Analyzer</div>
+          <div class="tool-card-desc">Comment &amp; solve volume, time-of-day / day-of-week patterns.</div>
+        </button>
+        <button class="tool-card" onclick="goPage('tool-status')">
+          <div class="tool-card-ico">&#9201;</div>
+          <div class="tool-card-name">Status Timeline Dashboard</div>
+          <div class="tool-card-desc">Online / Away / Offline presence, shift-aware daily timeline.</div>
+        </button>
+        <button class="tool-card" onclick="goPage('tool-oneonone')">
+          <div class="tool-card-ico">&#128221;</div>
+          <div class="tool-card-name">1:1 Meeting Template</div>
+          <div class="tool-card-desc">Per-agent coaching doc, MBTI-informed talking points.</div>
+        </button>
+        <button class="tool-card" onclick="goPage('tool-trends')">
+          <div class="tool-card-ico">&#127942;</div>
+          <div class="tool-card-name">Team Trends Dashboard</div>
+          <div class="tool-card-desc">Agent leaderboard &amp; daily volume trend from aggregate exports.</div>
+        </button>
+        <button class="tool-card" onclick="goPage('tool-insights')">
+          <div class="tool-card-ico">&#128161;</div>
+          <div class="tool-card-name">Insights</div>
+          <div class="tool-card-desc">Cross-tool findings, badges, and concern flags from the other 4 tools' backups.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ─── INDIVIDUAL LENS ─── -->
+    <section class="page" id="page-individual">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Individual view</div>
+          <div class="page-sub">Pick an agent, then jump into that agent's page in each tool.</div>
+        </div>
+      </div>
+      <div class="agent-picker">
+        <label for="agentSelect">Agent</label>
+        <select id="agentSelect" onchange="renderAgentLinks()"></select>
+      </div>
+      <div class="lens-links" id="individualLinks"></div>
+      <div class="note-box">
+        Each link opens the tool below and lands on its default view — you'll still pick the
+        same agent inside that tool's own tab for now. A one-click deep link (auto-selecting
+        the agent) is a natural next upgrade once these tools share exported data.
+      </div>
+    </section>
+
+    <!-- ─── GROUP LENS ─── -->
+    <section class="page" id="page-group">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Group / team view</div>
+          <div class="page-sub">Team-wide overview tabs, one click away, across all four tools.</div>
+        </div>
+      </div>
+      <div class="lens-links">
+        <a class="lens-link" href="#" onclick="openTool('tool-metrics');return false;">
+          <span class="ll-ico">&#9878;</span>
+          <span class="ll-body"><b>Team Metrics — Overview</b><span>SLA, CSAT, TTR and reopen rate across Tier 1 &amp; Tier 2</span></span>
+        </a>
+        <a class="lens-link" href="#" onclick="openTool('tool-activity');return false;">
+          <span class="ll-ico">&#128200;</span>
+          <span class="ll-body"><b>Agent Activity — Team Overview</b><span>Leaderboard, weekly trend, team activity heatmap</span></span>
+        </a>
+        <a class="lens-link" href="#" onclick="openTool('tool-status');return false;">
+          <span class="ll-ico">&#9201;</span>
+          <span class="ll-body"><b>Status Timeline — Team overview</b><span>Hours tracked and status mix, side by side</span></span>
+        </a>
+        <a class="lens-link" href="#" onclick="openTool('tool-trends');return false;">
+          <span class="ll-ico">&#127942;</span>
+          <span class="ll-body"><b>Team Trends — Agent Leaderboard</b><span>Per-agent totals, tickets solved comparison</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ─── STAKEHOLDER LENS ─── -->
+    <section class="page" id="page-stakeholder">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Stakeholder view</div>
+          <div class="page-sub">Presentation-ready summaries for sharing outside the team.</div>
+        </div>
+      </div>
+      <div class="lens-links">
+        <a class="lens-link" href="#" onclick="openTool('tool-activity');return false;">
+          <span class="ll-ico">&#128202;</span>
+          <span class="ll-body"><b>Agent Activity — Stakeholder View</b><span>Headline KPIs, highlights, presentation mode</span></span>
+        </a>
+        <a class="lens-link" href="#" onclick="openTool('tool-metrics');return false;">
+          <span class="ll-ico">&#9878;</span>
+          <span class="ll-body"><b>Team Metrics — Overview</b><span>Clean KPI cards suitable for a leadership readout</span></span>
+        </a>
+      </div>
+      <div class="note-box">
+        Only the Activity Analyzer has a dedicated stakeholder mode today. Want a similar
+        stripped-down "share up" view built for Team Metrics too? Say the word.
+      </div>
+    </section>
+
+    <!-- ─── TOOL PAGES (iframes, lazy-loaded) ─── -->
+    <section class="page tool-page" id="page-tool-metrics">
+      <div class="tool-bar"><span>Team Metrics Dashboard</span><a href="tools/team-metrics/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-metrics" data-src="tools/team-metrics/index.html"></iframe>
+    </section>
+    <section class="page tool-page" id="page-tool-activity">
+      <div class="tool-bar"><span>Agent Activity Analyzer</span><a href="tools/agent-activity/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-activity" data-src="tools/agent-activity/index.html"></iframe>
+    </section>
+    <section class="page tool-page" id="page-tool-status">
+      <div class="tool-bar"><span>Status Timeline Dashboard</span><a href="tools/status-timeline/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-status" data-src="tools/status-timeline/index.html"></iframe>
+    </section>
+    <section class="page tool-page" id="page-tool-oneonone">
+      <div class="tool-bar"><span>1:1 Meeting Template</span><a href="tools/one-on-one/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-oneonone" data-src="tools/one-on-one/index.html"></iframe>
+    </section>
+    <section class="page tool-page" id="page-tool-trends">
+      <div class="tool-bar"><span>Team Trends Dashboard</span><a href="tools/team-trends/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-trends" data-src="tools/team-trends/index.html"></iframe>
+    </section>
+    <section class="page tool-page" id="page-tool-insights">
+      <div class="tool-bar"><span>Insights</span><a href="tools/insights/index.html" target="_blank">Open in new tab &#8599;</a></div>
+      <iframe class="tool-frame" id="frame-tool-insights" data-src="tools/insights/index.html"></iframe>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
