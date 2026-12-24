@@ -27,9 +27,17 @@ Everything runs in your browser, and your data stays on your computer.
 
 ---
 
+## Team targets
+
+- CSAT: above **95%**
+- Adherence: above **90%**
+- Also tracked: QA, tickets assigned, tickets closed, tickets reopened, and SLA breaches
+
+All data comes from Zendesk Explore exports. Today the suite shows CSAT, reopens, SLA, and solved tickets. QA, adherence, and tickets assigned are not built in yet.
+
 ## Technical details
 
-One entry point wrapping all four existing tools — no rewrite, no shared
+One entry point wrapping all six tools — no rewrite, no shared
 global state, so nothing that already works risks breaking.
 
 ## Open it
@@ -40,9 +48,9 @@ folder together (don't move `tools/` separately from `index.html`).
 ## How it's built
 
 `index.html` + `styles.css` + `app.js` are a thin **shell**: a sidebar and a
-set of pages. The four tools are untouched copies living in their own
+set of pages. The tools are untouched copies living in their own
 folders under `tools/`, each loaded in its own `<iframe>` the first time you
-click into it (lazy-loaded, so opening the shell doesn't load all four at
+click into it (lazy-loaded, so opening the shell doesn't load them all at
 once). Because each iframe is its own document, `DS`, `STORE`, `LS_KEY`, etc.
 never collide with each other or with the shell.
 
@@ -62,7 +70,7 @@ support_team_suite/
 
 ## Sidebar structure
 
-- **Home** — tiles for the 3 lenses and the 4 tools.
+- **Home** — tiles for the 3 lenses and the tools.
 - **Individual / Group / Stakeholder** — "lens" pages. Right now these are
   link lists: pick an agent (Individual only) and click through to the
   relevant tool. They don't yet deep-link to that agent's specific tab
@@ -72,7 +80,7 @@ support_team_suite/
 
 ## Light / dark mode
 
-A toggle switch at the bottom of the sidebar controls all four tools at
+A toggle switch at the bottom of the sidebar controls the tools at
 once — flipping it broadcasts the choice to every open tool iframe (and to
 any tool opened later in the session) via `postMessage`. Each tool also
 remembers the last theme it was told to use in its own `localStorage`, so
@@ -88,7 +96,7 @@ area only, and leaves the ink sidebar dark in both modes on purpose.
 ## Insights
 
 The 6th tool, **Insights**, reads the JSON backups exported from the other
-four and produces rule-based (not AI-generated) call-outs, per-agent
+tools and produces rule-based (not AI-generated) call-outs, per-agent
 badges, and concern flags — see `tools/insights/index.html`'s own README
 for the full breakdown. This also required adding JSON export/persistence
 to Team Metrics Dashboard, which previously had none (session-only).
